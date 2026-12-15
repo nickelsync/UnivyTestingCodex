@@ -20,12 +20,12 @@ See the [Stage 0 decision record](../docs/decisions/stage-0.md).
 - [x] T2.5 [QA] Shell works at 360 px and 1440 px, keyboard and both languages. Verified localized HTTP 404 responses with the correct document language and language-switcher names containing EN or ID in Chromium and Edge.
 
 ## Stage 3 — Authentication and onboarding (FR-01, FR-02)
-- [ ] T3.1 [DB] profiles, terms_acceptance, platform_roles with RLS
-- [ ] T3.2 [WEB] Register, login, logout, reset password, email verification
-- [ ] T3.3 [API] JWT guard, consent guard, account status check
-- [ ] T3.4 [WEB] Consent and age checkboxes, Terms and Privacy pages
-- [ ] T3.5 [WEB] Skippable onboarding
-- [ ] T3.6 [QA] E2E register → consent → home; API blocks users without consent
+- [x] T3.1 [DB] profiles, terms_acceptance, platform_roles with RLS. Verified the local migration, schema drift checks, and 17 database tests for consent, account constraints, and denied Data API access.
+- [x] T3.2 [WEB] Register, login, logout, reset password, email verification. Verified protected routes and the complete password and email flow against local Supabase and Mailpit.
+- [x] T3.3 [API] JWT guard, consent guard, account status check. Verified default denial and the transition from missing consent to allowed access to suspension with a real Supabase access token.
+- [x] T3.4 [WEB] Consent and age checkboxes, Terms and Privacy pages. Verified both locales, keyboard input at 360 px, API enforcement, and versioned consent with local Supabase.
+- [x] T3.5 [WEB] Skippable onboarding. Verified saving in English, skipping in Indonesian, and requiring a nickname for Swipe and Chats with local Supabase.
+- [x] T3.6 [QA] E2E register → consent → home; API blocks users without consent. Verified the Mailpit registration flow and 403 CONSENT_REQUIRED on authenticated onboarding reads and writes before consent.
 
 ## Stage 4 — Profile and settings (FR-03, FR-04)
 - [ ] T4.1 [DB] profile_skills, profile_interests, user_preferences, avatar bucket

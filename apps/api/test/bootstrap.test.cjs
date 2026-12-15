@@ -8,6 +8,7 @@ const { z } = require('zod');
 const { AppModule } = require('../dist/app.module.js');
 const { parseApiConfig } = require('../dist/config/api-config.js');
 const { configureApp } = require('../dist/configure-app.js');
+const { Public } = require('../dist/modules/auth/access-policy.js');
 
 class FixtureController {
   submit(id, page, body) {
@@ -33,6 +34,9 @@ Body({ schema: z.strictObject({ name: z.string().trim().min(1) }) })(fixture, 's
 Get('limited')(fixture, 'limited', Object.getOwnPropertyDescriptor(fixture, 'limited'));
 Throttle({ default: { limit: 2, ttl: 60_000 } })(fixture, 'limited', Object.getOwnPropertyDescriptor(fixture, 'limited'));
 Get('fail')(fixture, 'fail', Object.getOwnPropertyDescriptor(fixture, 'fail'));
+for (const name of ['submit', 'limited', 'fail']) {
+  Public()(fixture, name, Object.getOwnPropertyDescriptor(fixture, name));
+}
 
 class FixtureModule {}
 Module({ imports: [AppModule], controllers: [FixtureController] })(FixtureModule);

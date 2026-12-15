@@ -26,5 +26,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps --only-shell chromium
-      - name: Build and run browser smoke tests
+      - run: pnpm exec supabase start -x edge-runtime,studio,postgres-meta,storage-api,realtime,postgrest
+      - name: Build and run browser and consent API tests
         run: pnpm test:e2e

@@ -2,12 +2,21 @@ import { HttpStatus, Module, StandardSchemaValidationPipe } from '@nestjs/common
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ApiException, ApiExceptionFilter } from './common/http/api-exception-filter';
+import { AccessGuard } from './modules/auth/access-guard';
+import { AccountStatus } from './modules/auth/account-status';
+import { SupabaseIdentity } from './modules/auth/supabase-identity';
+import { ConsentController } from './modules/auth/consent.controller';
+import { OnboardingController } from './modules/auth/onboarding.controller';
 
 @Module({
+  controllers: [ConsentController, OnboardingController],
   imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: AccessGuard },
+    AccountStatus,
+    SupabaseIdentity,
     {
       provide: APP_PIPE,
       useValue: new StandardSchemaValidationPipe({

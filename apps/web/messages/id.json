@@ -16,6 +16,104 @@
     "tagline": "Geser. Temukan teman. Belajar bersama.",
     "destinationPending": "Halaman ini sedang disiapkan."
   },
+  "auth": {
+    "loginTitle": "Masuk ke Univy",
+    "registerTitle": "Buat akun",
+    "resetTitle": "Lupa kata sandi?",
+    "updateTitle": "Atur kata sandi baru",
+    "verifyTitle": "Kirim ulang verifikasi",
+    "loginAction": "Masuk",
+    "registerAction": "Daftar",
+    "resetAction": "Kirim tautan pemulihan",
+    "updateAction": "Simpan kata sandi",
+    "verifyAction": "Kirim email verifikasi",
+    "email": "Email",
+    "password": "Kata sandi",
+    "confirmation": "Konfirmasi kata sandi",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "pending": "Memproses…",
+    "invalidEmail": "Masukkan alamat email yang valid.",
+    "passwordLength": "Gunakan minimal 8 karakter.",
+    "passwordMismatch": "Kata sandi dan konfirmasinya harus sama.",
+    "invalidLogin": "Email atau kata sandi salah.",
+    "unverified": "Verifikasi email kamu sebelum masuk.",
+    "unavailable": "Layanan autentikasi belum tersedia.",
+    "failed": "Permintaan gagal. Coba lagi nanti.",
+    "expired": "Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru dari browser ini.",
+    "verificationSent": "Periksa kotak masuk untuk tautan verifikasi. Buka tautan di browser ini.",
+    "recoverySent": "Jika email terdaftar, tautan pemulihan akan dikirim. Buka tautan di browser ini.",
+    "passwordUpdated": "Kata sandi diperbarui. Masuk dengan kata sandi baru.",
+    "logout": "Keluar",
+    "tagline": "Temukan teman untuk belajar bersama."
+  },
+  "consent": {
+    "title": "Persetujuan dan konfirmasi usia",
+    "documents": "Dokumen layanan",
+    "back": "Kembali ke persetujuan",
+    "version": "Versi {version}",
+    "required": "Centang kedua kotak untuk melanjutkan.",
+    "failed": "Persetujuan gagal disimpan. Silakan coba lagi.",
+    "updated": "Dokumen sudah berubah. Baca versi terbaru sebelum melanjutkan.",
+    "denied": "Akunmu tidak dapat mengakses Univy.",
+    "unavailable": "Status persetujuan belum bisa diperiksa. Muat ulang halaman untuk mencoba lagi.",
+    "termsContent": {
+      "account": {
+        "heading": "Layanan dan syarat penggunaan",
+        "body": "Univy membantu pengguna menemukan teman belajar dan belajar bersama di ruang belajar. Kamu harus berusia minimal 17 tahun, menggunakan alamat email yang bisa kamu verifikasi, dan menjaga keamanan akunmu. Jika kamu menduga orang lain mengakses akunmu, atur ulang kata sandi."
+      },
+      "conduct": {
+        "heading": "Perilaku di komunitas",
+        "body": "Gunakan Univy sesuai hukum dan hormati anggota lain. Pelecehan, ancaman, penyamaran, spam, penyebaran informasi pribadi tanpa izin, dan upaya menerobos pembatasan akses dilarang. Teman belajar dan mentor adalah anggota komunitas. Periksa sendiri informasi yang kamu terima sebelum mengandalkannya."
+      },
+      "content": {
+        "heading": "Konten yang kamu bagikan",
+        "body": "Hak atas karya yang kamu buat tetap milikmu. Saat mengunggahnya, kamu memberi izin kepada Univy untuk menyimpan dan menampilkannya kepada orang yang kamu pilih melalui fitur berbagi. Bagikan hanya materi yang boleh kamu gunakan dan hormati hak orang lain."
+      },
+      "access": {
+        "heading": "Moderasi dan penutupan akun",
+        "body": "Univy dapat membatasi akses atau menghapus konten yang melanggar ketentuan ini atau membahayakan komunitas. Kamu dapat berhenti menggunakan layanan atau meminta penghapusan akun. Jika perubahan ketentuan memerlukan persetujuan baru, Univy akan menampilkan versi terbaru sebelum kamu bisa melanjutkan."
+      }
+    },
+    "privacyContent": {
+      "account": {
+        "heading": "Akun dan profil",
+        "body": "Univy menggunakan email untuk memverifikasi akun, membantumu masuk, dan memulihkan akses. Supabase menyediakan layanan autentikasi. Univy mencatat konfirmasi usia, versi dokumen yang kamu setujui, dan waktu persetujuan."
+      },
+      "conduct": {
+        "heading": "Aktivitas dan siapa yang bisa melihatnya",
+        "body": "Univy menggunakan informasi profil dan preferensi belajar yang kamu berikan untuk membantu pengguna menemukan teman dan ruang belajar. Anggota lain dapat melihat informasi yang kamu pilih untuk dibagikan. Pesan dan konten ruang ditampilkan kepada peserta yang memiliki akses ke percakapan atau ruang tersebut."
+      },
+      "content": {
+        "heading": "Keamanan dan akses",
+        "body": "Univy menggunakan data akun dan materi yang disertakan dalam laporan untuk menerapkan aturan akses dan menyelidiki penyalahgunaan. Moderator tidak dapat membuka pesan langsung pribadi. Univy tidak mengumpulkan lokasi GPS. Hindari mencantumkan informasi pribadi sensitif di profil, pesan, atau unggahan ruang."
+      },
+      "access": {
+        "heading": "Perubahan dan penghapusan akun",
+        "body": "Kamu dapat memperbarui profil dan preferensi dari akunmu. Jika kamu meminta penghapusan akun, pesan yang disimpan dalam percakapan bersama dapat ditampilkan atas nama pengguna yang telah dihapus. Baca kebijakan terbaru jika Univy meminta persetujuan kembali."
+      }
+    },
+    "acceptDocuments": "Saya menyetujui Ketentuan Layanan dan Kebijakan Privasi.",
+    "confirmAge": "Saya mengonfirmasi bahwa usia saya minimal 17 tahun.",
+    "continue": "Lanjut",
+    "terms": "Ketentuan Layanan",
+    "privacy": "Kebijakan Privasi"
+  },
+  "onboarding": {
+    "title": "Siapkan profilmu",
+    "description": "Tentukan bagaimana teman belajar akan melihatmu. Kamu bisa melewati langkah ini dan mengisi nama panggilan sebelum memakai Swipe atau Chat.",
+    "nickname": "Nama panggilan",
+    "nicknameHint": "Gunakan 3 sampai 30 karakter.",
+    "tag": "Tag profil",
+    "student": "Pelajar",
+    "mentor": "Mentor",
+    "save": "Simpan dan lanjutkan",
+    "skip": "Lewati dulu",
+    "invalid": "Isi nama panggilan dengan 3 sampai 30 karakter dan pilih tag profil.",
+    "failed": "Perubahan belum tersimpan. Silakan coba lagi.",
+    "unavailable": "Pengaturan profil sedang tidak tersedia.",
+    "retry": "Coba lagi"
+  },
   "notFound": {
     "title": "Halaman tidak ditemukan",
     "backHome": "Kembali ke beranda"

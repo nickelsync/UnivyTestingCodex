@@ -13,6 +13,8 @@
     "@fontsource-variable/caveat": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
     "@univy/shared": "workspace:*",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

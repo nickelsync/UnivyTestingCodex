@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('defaults to the dark palette and serves the Univy fonts locally', async ({ page }) => {
   const fontOrigins = new Set<string>();

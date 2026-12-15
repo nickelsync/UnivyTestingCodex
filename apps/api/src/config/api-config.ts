@@ -13,6 +13,10 @@ const apiConfigSchema = z.object({
   API_PORT: z.string().regex(/^\d+$/).transform(Number).pipe(z.int().min(0).max(65_535)).default(3001),
   WEB_ORIGIN: webOrigin.default('http://localhost:3000'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  SUPABASE_URL: z.preprocess((value) => value === '' ? undefined : value, webOrigin.optional()),
+  SUPABASE_PUBLISHABLE_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+}).refine((config) => Boolean(config.SUPABASE_URL) === Boolean(config.SUPABASE_PUBLISHABLE_KEY), {
+  path: ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'],
 });
 
 export type ApiConfig = z.output<typeof apiConfigSchema>;

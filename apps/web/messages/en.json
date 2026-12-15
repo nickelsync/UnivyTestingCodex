@@ -16,6 +16,104 @@
     "tagline": "Swipe. Match. Learn.",
     "destinationPending": "This page is coming soon."
   },
+  "auth": {
+    "loginTitle": "Sign in to Univy",
+    "registerTitle": "Create an account",
+    "resetTitle": "Forgot your password?",
+    "updateTitle": "Set a new password",
+    "verifyTitle": "Resend verification",
+    "loginAction": "Sign in",
+    "registerAction": "Register",
+    "resetAction": "Send recovery link",
+    "updateAction": "Save password",
+    "verifyAction": "Send verification email",
+    "email": "Email",
+    "password": "Password",
+    "confirmation": "Confirm password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "pending": "Working…",
+    "invalidEmail": "Enter a valid email address.",
+    "passwordLength": "Use at least 8 characters.",
+    "passwordMismatch": "The passwords must match.",
+    "invalidLogin": "The email or password is incorrect.",
+    "unverified": "Verify your email before signing in.",
+    "unavailable": "Authentication is unavailable.",
+    "failed": "The request failed. Try again later.",
+    "expired": "The link is invalid or expired. Request a new link from this browser.",
+    "verificationSent": "Check your inbox for the verification link. Open it in this browser.",
+    "recoverySent": "If the email is registered, we’ll send a recovery link. Open it in this browser.",
+    "passwordUpdated": "Password updated. Sign in with your new password.",
+    "logout": "Sign out",
+    "tagline": "Find someone to study with."
+  },
+  "consent": {
+    "title": "Consent and age confirmation",
+    "documents": "Legal documents",
+    "back": "Back to consent",
+    "version": "Version {version}",
+    "required": "Select both checkboxes to continue.",
+    "failed": "Consent could not be saved. Please try again.",
+    "updated": "The documents have changed. Review the current versions before continuing.",
+    "denied": "Your account cannot access Univy.",
+    "unavailable": "Consent status could not be checked. Reload to try again.",
+    "termsContent": {
+      "account": {
+        "heading": "Service and eligibility",
+        "body": "Univy helps people find study partners and learn together in study rooms. You must be at least 17 years old, use an email address you can verify, and keep your account credentials secure. If you suspect someone else has accessed your account, reset your password."
+      },
+      "conduct": {
+        "heading": "Community conduct",
+        "body": "Use Univy lawfully and respect other members. Harassment, threats, impersonation, spam, sharing private information without permission, and attempts to bypass access controls are prohibited. Study partners and mentors are community members. Verify information independently before relying on it."
+      },
+      "content": {
+        "heading": "Content you share",
+        "body": "You keep ownership of what you create. By posting it, you give Univy permission to store and display it to the people you choose through the service’s sharing features. Share only materials you have permission to use and respect the rights of other people."
+      },
+      "access": {
+        "heading": "Moderation and account closure",
+        "body": "Univy may restrict access or remove content that violates these terms or endangers the community. You may stop using the service or request account deletion. If these terms change and require renewed consent, Univy will present the updated version before you can continue."
+      }
+    },
+    "privacyContent": {
+      "account": {
+        "heading": "Account and profile",
+        "body": "Univy uses your email to verify your account, help you sign in and recover access. Supabase provides the authentication service. Univy records your age confirmation, the versions of the documents you accept, and when you accept them."
+      },
+      "conduct": {
+        "heading": "Activity and visibility",
+        "body": "Univy uses the profile information and study preferences you provide to help people discover study partners and rooms. Other members may see the profile information you choose to share. Messages and room content are shown to participants who have access to the relevant conversation or room."
+      },
+      "content": {
+        "heading": "Safety and access",
+        "body": "Univy uses account data and material included in reports to enforce access rules and investigate misuse. Moderators cannot browse private direct messages. Univy does not collect GPS location. Avoid putting sensitive personal information in a profile, message or room post."
+      },
+      "access": {
+        "heading": "Changes and account deletion",
+        "body": "You can update your profile and preferences from your account. If you request account deletion, messages retained in shared conversations may be attributed to a deleted user. Review any updated policy when Univy asks for renewed consent."
+      }
+    },
+    "acceptDocuments": "I accept the Terms of Service and Privacy Policy.",
+    "confirmAge": "I confirm that I am at least 17 years old.",
+    "continue": "Continue",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy"
+  },
+  "onboarding": {
+    "title": "Set up your profile",
+    "description": "Choose how study partners will see you. You can skip this step and add a nickname before using Swipe or Chats.",
+    "nickname": "Nickname",
+    "nicknameHint": "Use 3 to 30 characters.",
+    "tag": "Profile tag",
+    "student": "Student",
+    "mentor": "Mentor",
+    "save": "Save and continue",
+    "skip": "Skip for now",
+    "invalid": "Enter a nickname of 3 to 30 characters and choose a profile tag.",
+    "failed": "Your changes could not be saved. Please try again.",
+    "unavailable": "Profile setup is temporarily unavailable.",
+    "retry": "Try again"
+  },
   "notFound": {
     "title": "Page not found",
     "backHome": "Back to home"

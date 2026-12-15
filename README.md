@@ -21,13 +21,17 @@ pnpm exec playwright install --only-shell chromium
 pnpm test:e2e
 ```
 
-Install Playwright's Chromium once per browser version. `pnpm test` runs Jest and Supertest for the API and Vitest for the web. `pnpm test:e2e` builds the workspace and starts the production web app on port 3100 for the browser test.
+Install Playwright's Chromium once per browser version. `pnpm test` runs Jest and Supertest for the API and Vitest for the web. With local Supabase running, `pnpm test:e2e` applies the Prisma migrations and starts the web app on port 3100 and the API on port 3101.
 
 ## API foundation
 
 Set `API_PORT` and `WEB_ORIGIN` in `apps/api/.env` or in the process environment. `WEB_ORIGIN` is the exact browser origin, including its port when applicable. With `NODE_ENV=development` or `test`, Swagger UI is at `/docs` and the OpenAPI JSON is at `/openapi.json`. Both routes are disabled with `NODE_ENV=production`.
 
 Pass shared Zod schemas as the `schema` option on controller bodies, queries, and path parameters. Nest validates those parameters and uses the same schemas for the OpenAPI document. API errors use `{ code, message, details? }`. The default limit for controller requests is 120 per minute per IP and handler. Limits are stored in the API process, and IPs come from the direct connection by default.
+
+Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `DATABASE_URL` in `apps/api/.env` to enable protected API routes. The global guard verifies the bearer token, checks the verified email and account status, and looks up stored consent for that user. A handler marked `@AllowWithoutConsent()` still requires a verified account in good standing. Use `@Public()` on handlers intended for anonymous access.
+
+To exercise the guard with a real token, run API tests with `UNIVY_LOCAL_AUTH_TEST=1` and the local Supabase settings in the process environment. The integration test also uses the local `SUPABASE_SECRET_KEY` to create and remove its temporary account.
 
 ## Web design foundation
 
@@ -38,6 +42,16 @@ The shadcn configuration is in `apps/web/components.json`. UI primitives live in
 The `(app)` route group shares the header and navigation. The bottom bar is used below 768 px, the icon rail starts at 768 px, and the sidebar starts at 1200 px.
 
 The shell uses `next-intl` with the catalogs in `apps/web/messages`. Existing URLs such as `/rooms` use Indonesian by default. English URLs use `/en`, for example `/en/rooms`. The header language button keeps the current destination and its URL parameters. Use the navigation helpers in `apps/web/src/i18n/navigation.ts` for links within the localized app.
+
+## Local authentication
+
+Copy `apps/web/.env.example` to `apps/web/.env.local`. Set the publishable key to the value from `pnpm exec supabase status`. Open the web app at `http://localhost:3000` and view verification and recovery emails in Mailpit at `http://127.0.0.1:54324`. Open each link in the same browser that requested it. Browser tests use the local Supabase stack and Mailpit.
+
+Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `apps/api/.env` as well. The API reads its own environment when it starts, so restart it after editing that file. For a consent request that returns 503, check the API log for the missing setting.
+
+After email verification, users accept the current Terms and Privacy versions and confirm their age before entering the app. The web server checks the NestJS API at `API_ORIGIN`, which defaults to `http://localhost:3001`. To require fresh consent after updating either legal document, increment its version in `packages/shared/src/index.ts`.
+
+After consent, users can set a nickname and a Student or Mentor profile tag, or skip to Home. Accounts that skip can return to setup from Swipe or Chats, where a nickname is required.
 
 ## Local database
 
@@ -50,9 +64,10 @@ Copy `apps/api/.env.example` to `apps/api/.env` and set `DATABASE_URL` and `DIRE
 ```sh
 pnpm --filter @univy/api db:migrate
 pnpm --filter @univy/api db:status
+pnpm exec supabase test db
 ```
 
-Apply Univy's checked-in migrations through Prisma. For a new migration, use `pnpm --filter @univy/api exec prisma migrate dev --name <name>` against the local database and include the migration SQL in the same change as its schema. Run `pnpm exec supabase stop` to stop the local stack and keep its data.
+Apply Univy's checked-in migrations through Prisma. For a new migration, use `pnpm --filter @univy/api exec prisma migrate dev --create-only --name <name>` against the local database and include the reviewed migration SQL in the same change as its schema. The Prisma config declares Supabase Auth tables and enums as external. Refresh that list if a Supabase update adds Auth objects, and keep Auth DDL out of Univy migrations. The account database tests roll back their fixtures and temporary grants. Run `pnpm exec supabase stop` to stop the local stack and keep its data.
 
 ## Using this pack with Codex
 

@@ -4,7 +4,7 @@ import { HttpAdapterHost } from '@nestjs/core';
 import type { ApiErrorBody } from '@univy/shared';
 
 export class ApiException extends HttpException {
-  constructor(readonly body: ApiErrorBody, status: HttpStatus) {
+  constructor(readonly body: ApiErrorBody, status: HttpStatus, readonly serverDiagnostic?: string) {
     super(body, status);
   }
 }
@@ -19,7 +19,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const { httpAdapter } = this.adapterHost;
     const response = host.switchToHttp().getResponse();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    if (status >= 500) this.logger.error(`HTTP request failed with status ${status}`);
+    if (status >= 500) {
+      const diagnostic = exception instanceof ApiException ? exception.serverDiagnostic : undefined;
+      this.logger.error(diagnostic ? `HTTP request failed with status ${status}: ${diagnostic}` : `HTTP request failed with status ${status}`);
+    }
 
     if (httpAdapter.isHeadersSent(response)) {
       httpAdapter.end(response);

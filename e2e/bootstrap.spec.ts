@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('opens the Univy page in the production build', async ({ page }) => {
   const response = await page.goto('/');

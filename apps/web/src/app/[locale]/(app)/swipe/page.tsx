@@ -1,5 +1,7 @@
 import { ShellPage } from '@/components/app-shell/shell-page';
+import { requireNickname } from '@/features/onboarding/status';
 
-export default function SwipePage() {
+export default async function SwipePage() {
+  await requireNickname();
   return <ShellPage heading="destinations.swipe" />;
 }

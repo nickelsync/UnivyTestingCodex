@@ -6,4 +6,70 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["auth", "public"]
+}
+
+/// Supabase owns this table. Only its primary key is used by Univy.
+model SupabaseAuthUser {
+  id              String            @id @db.Uuid
+  profile         Profile?
+  termsAcceptance TermsAcceptance[]
+  platformRole    PlatformRole?
+
+  @@map("users")
+  @@schema("auth")
+}
+
+enum ProfileTag {
+  student
+  mentor
+
+  @@map("profile_tag")
+  @@schema("public")
+}
+
+enum PlatformRoleKind {
+  user
+  platform_admin
+
+  @@map("platform_role_kind")
+  @@schema("public")
+}
+
+model Profile {
+  id          String           @id @db.Uuid
+  nickname    String?          @db.VarChar(30)
+  bio         String?          @db.VarChar(300)
+  tag         ProfileTag       @default(student)
+  avatarPath  String?          @map("avatar_path")
+  suspendedAt DateTime?        @map("suspended_at") @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user        SupabaseAuthUser @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+  @@schema("public")
+}
+
+model TermsAcceptance {
+  userId         String           @map("user_id") @db.Uuid
+  termsVersion   String           @map("terms_version")
+  privacyVersion String           @map("privacy_version")
+  ageConfirmed   Boolean          @map("age_confirmed")
+  acceptedAt     DateTime         @default(now()) @map("accepted_at") @db.Timestamptz(3)
+  user           SupabaseAuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, termsVersion, privacyVersion])
+  @@index([userId, acceptedAt(sort: Desc)])
+  @@map("terms_acceptance")
+  @@schema("public")
+}
+
+model PlatformRole {
+  userId String           @id @map("user_id") @db.Uuid
+  role   PlatformRoleKind @default(user)
+  user   SupabaseAuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("platform_roles")
+  @@schema("public")
 }

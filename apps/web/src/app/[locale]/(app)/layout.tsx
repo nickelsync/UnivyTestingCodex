@@ -1,10 +1,30 @@
 import type { ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { authClient } from '@/features/auth/server';
+import { consentStatus } from '@/features/consent/api';
+import { onboardingStatus } from '@/features/onboarding/status';
+import { recoveryCookie } from '@/features/auth/config';
+import { getPathname } from '@/i18n/navigation';
 import { AppHeader } from '@/components/app-shell/app-header';
 import { PrimaryNavigation } from '@/components/app-shell/primary-navigation';
 
-export default function AppLayout({ children }: { children: ReactNode }) {
-  const t = useTranslations('shell');
+export const dynamic = 'force-dynamic';
+
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const supabase = await authClient();
+  const result = await supabase?.auth.getUser();
+  const user = result?.data.user;
+  const locale = await getLocale();
+  if (!user?.email_confirmed_at) redirect(getPathname({ href: '/login', locale }));
+  if ((await cookies()).get(recoveryCookie)?.value === user.id) {
+    redirect(getPathname({ href: '/update-password', locale }));
+  }
+  if (await consentStatus() !== 'accepted') redirect(getPathname({ href: '/consent', locale }));
+  const setup = await onboardingStatus();
+  if (setup === 'new' || setup === 'unavailable') redirect(getPathname({ href: '/onboarding', locale }));
+  const t = await getTranslations('shell');
 
   return (
     <div className="grid min-h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] md:grid-cols-[4.5rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] desktop:grid-cols-[14rem_minmax(0,1fr)]">
