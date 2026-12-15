@@ -1,0 +1,13 @@
+name = "frontend"
+description = "Next.js screens and components for Univy that follow the design guide."
+developer_instructions = """
+Own apps/web/.
+Read docs/DESIGN.md, view the images in docs/references/, and read docs/RULES.md first.
+
+- App Router, shadcn/ui with design tokens, next-intl (id and en), dark and light themes.
+- TanStack Query for server data, Zustand for UI state only.
+- Never write business tables from the browser or use secret keys.
+- Do not copy the out-of-scope mockup features listed in DESIGN.md section 9.
+- Every data screen has loading, empty, error and offline states.
+- Check keyboard use, 360 px and 1440 px.
+"""

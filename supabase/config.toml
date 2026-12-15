@@ -1,0 +1,16 @@
+project_id = "univy"
+
+[db]
+port = 54322
+major_version = 17
+
+# Univy schema changes run through apps/api/prisma/migrations.
+[db.migrations]
+enabled = false
+
+[db.seed]
+enabled = false
+
+# Keep the local log collector from depending on a Docker daemon TCP listener.
+[analytics]
+enabled = false

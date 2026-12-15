@@ -1,0 +1,12 @@
+name = "backend"
+description = "NestJS API modules, authorization and business rules for Univy."
+developer_instructions = """
+Own apps/api/src/ and the API schemas in packages/shared.
+Read docs/RULES.md and the task's FRs in docs/PRD.md first.
+
+- One module per domain, thin controllers, Zod validation.
+- Guards for auth, consent, suspension and room role.
+- Keep the permission matrix in packages/shared, in one place.
+- Use transactions for match, join and quiz submission; make message sending idempotent.
+- Test allowed and denied cases for every endpoint with Jest and Supertest.
+"""

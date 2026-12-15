@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["apps/api/prisma.config.ts", "e2e/**/*.ts", "playwright.config.ts"]
+}
