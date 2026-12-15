@@ -1,0 +1,99 @@
+@import 'tailwindcss' source('../');
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/caveat';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: dark;
+  --background: #0f1115;
+  --surface: #171a1f;
+  --surface-raised: #2a2e34;
+  --border: #2a2e34;
+  --foreground: #f7f7f2;
+  --muted-foreground: #a7adb5;
+  --primary: #b7ff3b;
+  --primary-foreground: #0f1115;
+  --accent-text: #b7ff3b;
+  --destructive: #ff6b6b;
+  --destructive-foreground: #0f1115;
+  --font-ui: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-handwritten: 'Caveat Variable', cursive;
+}
+
+.light {
+  color-scheme: light;
+  --background: #f7f7f2;
+  --surface: #ffffff;
+  --surface-raised: #ecede7;
+  --border: #d9dbd3;
+  --foreground: #0f1115;
+  --muted-foreground: #55595f;
+  --accent-text: #3f6b00;
+  --destructive: #b3261e;
+  --destructive-foreground: #f7f7f2;
+}
+
+@theme inline {
+  --breakpoint-desktop: 75rem;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--muted-foreground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-secondary: var(--surface-raised);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--surface-raised);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--surface-raised);
+  --color-accent-foreground: var(--accent-text);
+  --color-accent-text: var(--accent-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--accent-text);
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+  --font-banner: var(--font-handwritten);
+  --text-caption: 0.75rem;
+  --text-label: 0.875rem;
+  --text-body: 1rem;
+  --text-subheading: 1.25rem;
+  --text-heading: 1.5rem;
+  --text-title: 2rem;
+  --text-display: 2.5rem;
+
+  --spacing: 0.25rem;
+  --spacing-touch: 2.75rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  code, kbd, samp, pre {
+    @apply font-mono;
+  }
+}

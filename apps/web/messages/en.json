@@ -1,0 +1,19 @@
+{
+  "shell": {
+    "primaryNavigation": "Main navigation",
+    "skipToContent": "Skip to content",
+    "destinations": {
+      "home": "Home",
+      "swipe": "Swipe",
+      "rooms": "Rooms",
+      "chats": "Chats",
+      "profile": "Profile"
+    },
+    "search": "Search people or rooms",
+    "searchTitle": "Search",
+    "notifications": "Notifications",
+    "switchLanguage": "Switch to Indonesian",
+    "tagline": "Swipe. Match. Learn.",
+    "destinationPending": "This page is coming soon."
+  }
+}

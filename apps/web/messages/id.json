@@ -1,0 +1,19 @@
+{
+  "shell": {
+    "primaryNavigation": "Navigasi utama",
+    "skipToContent": "Langsung ke konten",
+    "destinations": {
+      "home": "Beranda",
+      "swipe": "Swipe",
+      "rooms": "Ruang",
+      "chats": "Pesan",
+      "profile": "Profil"
+    },
+    "search": "Cari orang atau ruang",
+    "searchTitle": "Pencarian",
+    "notifications": "Notifikasi",
+    "switchLanguage": "Beralih ke bahasa Inggris",
+    "tagline": "Geser. Temukan teman. Belajar bersama.",
+    "destinationPending": "Halaman ini sedang disiapkan."
+  }
+}

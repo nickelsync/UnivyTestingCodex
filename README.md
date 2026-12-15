@@ -23,6 +23,22 @@ pnpm test:e2e
 
 Install Playwright's Chromium once per browser version. `pnpm test` runs Jest and Supertest for the API and Vitest for the web. `pnpm test:e2e` builds the workspace and starts the production web app on port 3100 for the browser test.
 
+## API foundation
+
+Set `API_PORT` and `WEB_ORIGIN` in `apps/api/.env` or in the process environment. `WEB_ORIGIN` is the exact browser origin, including its port when applicable. With `NODE_ENV=development` or `test`, Swagger UI is at `/docs` and the OpenAPI JSON is at `/openapi.json`. Both routes are disabled with `NODE_ENV=production`.
+
+Pass shared Zod schemas as the `schema` option on controller bodies, queries, and path parameters. Nest validates those parameters and uses the same schemas for the OpenAPI document. API errors use `{ code, message, details? }`. The default limit for controller requests is 120 per minute per IP and handler. Limits are stored in the API process, and IPs come from the direct connection by default.
+
+## Web design foundation
+
+The web workspace keeps Tailwind tokens and the light and dark palettes in `apps/web/src/app/globals.css`. The root layout defaults to dark and applies the saved light, dark, or system preference. The variable fonts are bundled with the app.
+
+The shadcn configuration is in `apps/web/components.json`. UI primitives live in `apps/web/src/components/ui` and use the shared `cn` helper at `@/lib/utils` to merge token-aware classes.
+
+The `(app)` route group shares the header and navigation. The bottom bar is used below 768 px, the icon rail starts at 768 px, and the sidebar starts at 1200 px.
+
+The shell uses `next-intl` with the catalogs in `apps/web/messages`. Existing URLs such as `/rooms` use Indonesian by default. English URLs use `/en`, for example `/en/rooms`. The header language button keeps the current destination and its URL parameters. Use the navigation helpers in `apps/web/src/i18n/navigation.ts` for links within the localized app.
+
 ## Local database
 
 Use Node.js 24 LTS for the Prisma tooling. Start Docker Desktop, then run `pnpm exec supabase start` from the repository root. The first start downloads the local Supabase images.

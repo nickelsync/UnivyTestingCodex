@@ -13,10 +13,10 @@ See the [Stage 0 decision record](../docs/decisions/stage-0.md).
 - [x] T1.3 [QA] Add lint, type-check, test, build scripts and CI. Verified the frozen install, lint, typecheck, Jest/Supertest, Vitest, build, and Playwright on Node 24, plus the workflow with actionlint.
 
 ## Stage 2 — Base configuration
-- [ ] T2.1 [WEB] Design tokens, dark/light themes, fonts, shadcn/ui
-- [ ] T2.2 [WEB] App shell: sidebar, rail, bottom nav, header
-- [ ] T2.3 [WEB] next-intl with `id` and `en`
-- [ ] T2.4 [API] Config validation, error filter, request validation, rate limit, CORS, OpenAPI
+- [x] T2.1 [WEB] Design tokens, dark/light themes, fonts, shadcn/ui. Verified local fonts, dark/light/system modes, token contrast, and the Radix Button with lint, typecheck, tests, build, and Chromium.
+- [x] T2.2 [WEB] App shell: sidebar, rail, bottom nav, header. Verified responsive breakpoints, working route links, current-page indicators, keyboard navigation, and the full local checks.
+- [x] T2.3 [WEB] next-intl with `id` and `en`. Verified both catalogs, locale-aware navigation, and language switching that preserves the route, query, and fragment in Chromium.
+- [x] T2.4 [API] Config validation, error filter, request validation, rate limit, CORS, OpenAPI. Verified startup settings, the HTTP error contract, Zod request validation, throttling, allowed origin, and OpenAPI in Supertest and the built API.
 - [ ] T2.5 [QA] Shell works at 360 px and 1440 px, keyboard and both languages
 
 ## Stage 3 — Authentication and onboarding (FR-01, FR-02)
