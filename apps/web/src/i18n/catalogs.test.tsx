@@ -19,7 +19,9 @@ test.each([
   expect(markup).toContain(tagline);
 });
 
-test('keeps the shell catalog keys in sync', () => {
+test('keeps the catalog keys in sync', () => {
+  expect(Object.keys(en).sort()).toEqual(Object.keys(id).sort());
   expect(Object.keys(en.shell).sort()).toEqual(Object.keys(id.shell).sort());
   expect(Object.keys(en.shell.destinations).sort()).toEqual(Object.keys(id.shell.destinations).sort());
+  expect(Object.keys(en.notFound).sort()).toEqual(Object.keys(id.notFound).sort());
 });

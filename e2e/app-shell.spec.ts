@@ -92,7 +92,7 @@ test('provides a keyboard shortcut past navigation and keeps links in the tab or
     skip,
     header.getByRole('link', { name: 'Cari orang atau ruang' }),
     header.getByRole('link', { name: 'Notifikasi' }),
-    header.getByRole('button', { name: 'Beralih ke bahasa Inggris' }),
+    header.getByRole('button', { name: 'EN - Beralih ke bahasa Inggris', exact: true }),
     navigation.getByRole('link', { name: 'Beranda' }),
     navigation.getByRole('link', { name: 'Swipe' }),
   ]) {

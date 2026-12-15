@@ -17,7 +17,7 @@ See the [Stage 0 decision record](../docs/decisions/stage-0.md).
 - [x] T2.2 [WEB] App shell: sidebar, rail, bottom nav, header. Verified responsive breakpoints, working route links, current-page indicators, keyboard navigation, and the full local checks.
 - [x] T2.3 [WEB] next-intl with `id` and `en`. Verified both catalogs, locale-aware navigation, and language switching that preserves the route, query, and fragment in Chromium.
 - [x] T2.4 [API] Config validation, error filter, request validation, rate limit, CORS, OpenAPI. Verified startup settings, the HTTP error contract, Zod request validation, throttling, allowed origin, and OpenAPI in Supertest and the built API.
-- [ ] T2.5 [QA] Shell works at 360 px and 1440 px, keyboard and both languages
+- [x] T2.5 [QA] Shell works at 360 px and 1440 px, keyboard and both languages. Verified localized HTTP 404 responses with the correct document language and language-switcher names containing EN or ID in Chromium and Edge.
 
 ## Stage 3 — Authentication and onboarding (FR-01, FR-02)
 - [ ] T3.1 [DB] profiles, terms_acceptance, platform_roles with RLS

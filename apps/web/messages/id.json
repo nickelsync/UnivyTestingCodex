@@ -12,8 +12,12 @@
     "search": "Cari orang atau ruang",
     "searchTitle": "Pencarian",
     "notifications": "Notifikasi",
-    "switchLanguage": "Beralih ke bahasa Inggris",
+    "switchLanguage": "{label} - Beralih ke bahasa Inggris",
     "tagline": "Geser. Temukan teman. Belajar bersama.",
     "destinationPending": "Halaman ini sedang disiapkan."
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "backHome": "Kembali ke beranda"
   }
 }

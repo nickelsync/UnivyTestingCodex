@@ -11,6 +11,7 @@ export function LanguageSwitcher() {
   const pathname = usePathname();
   const router = useRouter();
   const nextLocale = locale === 'id' ? 'en' : 'id';
+  const label = nextLocale.toUpperCase();
 
   function switchLanguage() {
     const { search, hash } = window.location;
@@ -20,8 +21,8 @@ export function LanguageSwitcher() {
   }
 
   return (
-    <Button variant="ghost" size="icon" aria-label={t('switchLanguage')} onClick={switchLanguage}>
-      {nextLocale.toUpperCase()}
+    <Button variant="ghost" size="icon" aria-label={t('switchLanguage', { label })} onClick={switchLanguage}>
+      {label}
     </Button>
   );
 }

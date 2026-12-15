@@ -12,8 +12,12 @@
     "search": "Search people or rooms",
     "searchTitle": "Search",
     "notifications": "Notifications",
-    "switchLanguage": "Switch to Indonesian",
+    "switchLanguage": "{label} - Switch to Indonesian",
     "tagline": "Swipe. Match. Learn.",
     "destinationPending": "This page is coming soon."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "backHome": "Back to home"
   }
 }
