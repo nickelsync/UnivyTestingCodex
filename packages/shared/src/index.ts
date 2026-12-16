@@ -61,6 +61,50 @@ export interface UserProfile {
   interests?: string[];
 }
 
+export const canonicalIdSchema = userIdSchema.transform((id) => id.toLowerCase());
+export const cursorPageQuerySchema = z.strictObject({
+  cursor: canonicalIdSchema.optional(),
+  limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.int().min(1).max(100)).default(30),
+});
+export type CursorPageQuery = z.infer<typeof cursorPageQuerySchema>;
+export const peopleCandidatesQuerySchema = cursorPageQuerySchema;
+export type PeopleCandidatesQuery = z.infer<typeof peopleCandidatesQuerySchema>;
+export interface CursorPage<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+export type PeopleCandidatesPage = CursorPage<UserProfile>;
+
+export const peopleSwipeSchema = z.strictObject({
+  targetId: canonicalIdSchema,
+  decision: z.enum(['like', 'pass']),
+});
+export type PeopleSwipe = z.infer<typeof peopleSwipeSchema>;
+export interface PeopleSwipeResult {
+  matchId: string | null;
+}
+
+export const blockUserSchema = z.strictObject({ userId: canonicalIdSchema });
+export type BlockUser = z.infer<typeof blockUserSchema>;
+export interface BlockedUser {
+  userId: string;
+  nickname: string | null;
+}
+export interface ActiveMatch {
+  id: string;
+  userId: string;
+  nickname: string | null;
+}
+export const userReportSchema = z.strictObject({
+  targetKind: z.literal('user'),
+  targetId: canonicalIdSchema,
+  reason: z.string().trim().min(1).max(1000).refine((value) => !value.includes('\0')),
+});
+export type UserReport = z.infer<typeof userReportSchema>;
+export interface UserReportResult {
+  reportId: string;
+}
+
 export const onboardingSchema = z.discriminatedUnion('intent', [
   z.strictObject({ intent: z.literal('skip') }),
   z.strictObject({ intent: z.literal('save'), nickname, tag: profileTag }),
@@ -73,3 +117,42 @@ export interface ApiErrorBody {
   message: string;
   details?: unknown;
 }
+
+const roomText = z.string().trim().refine((value) => !value.includes('\0'));
+const roomLabel = roomText.refine((value) => value.length > 0, 'Expected non-empty text');
+export const createRoomSchema = z.strictObject({
+  name: roomLabel,
+  description: roomText.nullish(),
+  category: roomLabel,
+  tags: z.array(roomLabel).default([]),
+  level: z.enum(['beginner', 'intermediate', 'advanced']),
+  visibility: z.enum(['public', 'private']),
+  capacity: z.int().min(1).max(200).default(50),
+});
+export type CreateRoom = z.infer<typeof createRoomSchema>;
+export type CreatedRoom = Omit<CreateRoom, 'description'> & {
+  id: string;
+  description: string | null;
+  members: { userId: string; role: 'owner' }[];
+  channels: { id: string; name: string }[];
+};
+
+export const roomCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
+export const joinRoomSchema = z.union([
+  z.strictObject({ code: roomCodeSchema }),
+  z.strictObject({ inviteId: canonicalIdSchema }),
+  z.strictObject({}),
+]).default({});
+export const createRoomCodeSchema = z.strictObject({ expiresAt: z.iso.datetime().optional() }).default({});
+export const inviteRoomUserSchema = z.strictObject({ userId: canonicalIdSchema });
+export const resolveRoomInviteSchema = z.strictObject({ decision: z.enum(['declined', 'revoked']) });
+export const reviewRoomRequestSchema = z.strictObject({ decision: z.enum(['approved', 'rejected']) });
+export type JoinRoom = z.infer<typeof joinRoomSchema>;
+export type CreateRoomCode = z.infer<typeof createRoomCodeSchema>;
+export type RoomInviteDecision = z.infer<typeof resolveRoomInviteSchema>['decision'];
+export type RoomRequestDecision = z.infer<typeof reviewRoomRequestSchema>['decision'];
+export type RoomSummary = Pick<CreatedRoom, 'id' | 'name' | 'category' | 'tags' | 'level' | 'visibility' | 'capacity'> & {
+  memberCount: number;
+  role: 'owner' | 'admin' | 'moderator' | 'mentor' | 'member' | null;
+};
+export type RoomDetail = RoomSummary & Pick<CreatedRoom, 'description' | 'channels'> & { canManageAdmissions: boolean };

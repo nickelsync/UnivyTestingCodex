@@ -15,6 +15,7 @@
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
+    "@tanstack/react-query": "5.108.7",
     "@univy/shared": "workspace:*",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

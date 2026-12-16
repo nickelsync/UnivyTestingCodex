@@ -1,7 +1,10 @@
 import 'server-only';
 import { authClient } from './server';
 
-type AccountPath = '/me/consent' | '/me/onboarding' | '/me' | '/me/preferences' | '/uploads/avatar' | `/users/${string}`;
+type AccountPath = '/me/consent' | '/me/onboarding' | '/me' | '/me/preferences' | '/uploads/avatar'
+  | `/users/${string}` | `/discovery/${'people' | 'rooms'}?${string}` | '/swipes'
+  | '/blocks' | '/reports' | `/blocks/${string}` | `/matches/${string}` | `/${'matches' | 'blocks'}?${string}`
+  | '/rooms' | `/rooms?${string}` | `/rooms/${string}`;
 
 export async function accountRequest(
   path: AccountPath, body?: object, method = body ? 'POST' : 'GET',

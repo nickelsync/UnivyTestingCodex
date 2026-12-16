@@ -5,12 +5,14 @@ import { saveAvatar, saveProfile } from '@/features/profile/actions';
 import { readProfile } from '@/features/profile/data';
 import { inputClass, panel, ProfileCard } from '@/features/profile/profile-card';
 import { Link } from '@/i18n/navigation';
+import { Suspense } from 'react';
+import { SafetyList } from '@/features/safety/safety-list';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 export default async function ProfilePage({ searchParams }: PageProps<'/[locale]/profile'>) {
-  const [profile, locale, t, auth, shell, { notice }] = await Promise.all([
+  const [profile, locale, t, auth, shell, { notice, safetyCursor }, safety] = await Promise.all([
     readProfile('/me'), getLocale(), getTranslations('profile'), getTranslations('auth'),
-    getTranslations('shell'), searchParams,
+    getTranslations('shell'), searchParams, getTranslations('safety'),
   ]);
   return (
     <div className="space-y-6">
@@ -62,6 +64,7 @@ export default async function ProfilePage({ searchParams }: PageProps<'/[locale]
           </div>
         </div>
       )}
+      <Suspense fallback={<p role="status">{safety('loading')}</p>}><SafetyList kind="matches" cursor={safetyCursor} /></Suspense>
       <form action={logout.bind(null, locale)}>
         {notice === 'logout-failed' && <p role="alert" className="mb-3 text-destructive">{auth('failed')}</p>}
         <Button type="submit" variant="outline">{auth('logout')}</Button>

@@ -1,19 +1,11 @@
 'use client';
 
-import { startTransition, useActionState, useSyncExternalStore, type ReactNode } from 'react';
+import { startTransition, useActionState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { useOnline } from '@/lib/use-online';
 
 type Notice = 'invalidProfile' | 'invalidAvatar' | 'failed' | 'password' | 'ownershipTransferRequired';
-
-function subscribe(listener: () => void) {
-  window.addEventListener('online', listener);
-  window.addEventListener('offline', listener);
-  return () => {
-    window.removeEventListener('online', listener);
-    window.removeEventListener('offline', listener);
-  };
-}
 
 export function AccountForm({ action, label, children, danger }: {
   action: (form: FormData) => Promise<Notice>;
@@ -23,7 +15,7 @@ export function AccountForm({ action, label, children, danger }: {
 }) {
   const t = useTranslations('profile');
   const [notice, submit, pending] = useActionState<Notice | null, FormData>((_, form) => action(form), null);
-  const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+  const online = useOnline();
   return (
     <form action={submit} onSubmit={(event) => {
       event.preventDefault();

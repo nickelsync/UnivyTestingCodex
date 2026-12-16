@@ -8,6 +8,8 @@ import {
 } from '@univy/shared';
 import { Database } from '../../common/database';
 import { ApiException } from '../../common/http/api-exception-filter';
+import { discoverableFrom } from '../../common/user-pair';
+import { lockProfileAccount } from '../../common/profile-lock';
 import type { Prisma } from '../../generated/prisma/client';
 import { ProfileSupabase } from './profile-supabase';
 import { cleanAvatar } from './clean-avatar';
@@ -28,6 +30,11 @@ const ownProfile = {
   ...visibleProfile,
   skills: { select: { name: true }, orderBy: { slot: 'asc' } },
   interests: { select: { name: true }, orderBy: { slot: 'asc' } },
+} satisfies Prisma.ProfileSelect;
+
+export const discoverableProfileSelect = {
+  ...ownProfile,
+  user: { select: { preferences: { select: { showSkillsInterests: true } } } },
 } satisfies Prisma.ProfileSelect;
 
 const preferences = {
@@ -71,17 +78,16 @@ export class ProfileService {
     if (viewerId === userId) return this.me(userId);
 
     const result = await this.database.client.profile.findFirst({
-      where: {
-        id: userId, nickname: { not: null }, suspendedAt: null,
-        user: { preferences: { discoverable: true } },
-      },
-      select: {
-        ...ownProfile,
-        user: { select: { preferences: { select: { showSkillsInterests: true } } } },
-      },
+      where: { id: userId, user: discoverableFrom(viewerId) },
+      select: discoverableProfileSelect,
     });
     if (!result) throw new ApiException({ code: 'PROFILE_NOT_FOUND', message: 'Profile not found' }, HttpStatus.NOT_FOUND);
-    const { user, skills, interests, ...profile } = result;
+    return this.toDiscoverableProfile(result);
+  }
+
+  toDiscoverableProfile({ user, skills, interests, ...profile }: Prisma.ProfileGetPayload<{
+    select: typeof discoverableProfileSelect;
+  }>) {
     return this.toProfile(user.preferences?.showSkillsInterests ? { ...profile, skills, interests } : profile);
   }
 
@@ -200,7 +206,7 @@ export class ProfileService {
   private withActiveAccount<T>(userId: string, run: (db: Prisma.TransactionClient) => Promise<T>) {
     return this.database.client.$transaction(async (db) => {
       // Serialize per-account writes without holding a row lock across the separate Auth admin request.
-      await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'univy-profile:' + userId}, 0))`;
+      await lockProfileAccount(db, userId);
       const account = await db.supabaseAuthUser.findUnique({
         where: { id: userId }, select: { profile: { select: { suspendedAt: true } } },
       });

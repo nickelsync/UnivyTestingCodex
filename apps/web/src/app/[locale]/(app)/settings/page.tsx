@@ -6,10 +6,12 @@ import { readPreferences } from '@/features/profile/data';
 import { inputClass, panel } from '@/features/profile/profile-card';
 import { ThemeChoice } from '@/features/profile/theme-choice';
 import { Link } from '@/i18n/navigation';
+import { Suspense } from 'react';
+import { SafetyList } from '@/features/safety/safety-list';
 
 export default async function SettingsPage({ searchParams }: PageProps<'/[locale]/settings'>) {
-  const [preferences, locale, t, { notice }] = await Promise.all([
-    readPreferences(), getLocale(), getTranslations('profile'), searchParams,
+  const [preferences, locale, t, { notice, safetyCursor }, safety] = await Promise.all([
+    readPreferences(), getLocale(), getTranslations('profile'), searchParams, getTranslations('safety'),
   ]);
   return (
     <div className="max-w-3xl space-y-6">
@@ -44,6 +46,7 @@ export default async function SettingsPage({ searchParams }: PageProps<'/[locale
           </AccountForm>
         </section>
       ) : <p role="alert">{t('unavailable')}</p>}
+      <Suspense fallback={<p role="status">{safety('loading')}</p>}><SafetyList kind="blocks" cursor={safetyCursor} /></Suspense>
       <details className={panel}>
         <summary className="min-h-11 cursor-pointer py-2 font-semibold text-destructive">{t('deleteTitle')}</summary>
         <p className="mb-4 text-muted-foreground">{t('deleteWarning')}</p>

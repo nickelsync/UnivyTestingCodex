@@ -11,9 +11,20 @@ import { Database } from './common/database';
 import { ProfileController } from './modules/profiles/profile-controller';
 import { ProfileService } from './modules/profiles/profile-service';
 import { ProfileSupabase } from './modules/profiles/profile-supabase';
+import { DiscoveryController } from './modules/discovery/discovery-controller';
+import { DiscoveryService } from './modules/discovery/discovery-service';
+import { SafetyController } from './modules/safety/safety-controller';
+import { SafetyService } from './modules/safety/safety-service';
+import { RoomsController } from './modules/rooms/rooms-controller';
+import { RoomsService } from './modules/rooms/rooms-service';
+import { RoomAdmissionsController } from './modules/rooms/room-admissions-controller';
+import { RoomAdmissionsService } from './modules/rooms/room-admissions-service';
 
 @Module({
-  controllers: [ConsentController, OnboardingController, ProfileController],
+  controllers: [
+    ConsentController, OnboardingController, ProfileController, DiscoveryController, SafetyController,
+    RoomsController, RoomAdmissionsController,
+  ],
   imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
@@ -24,6 +35,10 @@ import { ProfileSupabase } from './modules/profiles/profile-supabase';
     Database,
     ProfileService,
     ProfileSupabase,
+    DiscoveryService,
+    SafetyService,
+    RoomsService,
+    RoomAdmissionsService,
     {
       provide: APP_PIPE,
       useValue: new StandardSchemaValidationPipe({
