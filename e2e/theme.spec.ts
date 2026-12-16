@@ -41,6 +41,9 @@ test('restores the light theme on a small screen with enlarged text', async ({ p
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-size', '80px');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.goto('/en/settings');
+  await expect(page.getByRole('combobox', { name: 'Theme', exact: true })).toHaveValue('light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 247, 242)');
 });
 
 test('follows operating system changes when the system theme is selected', async ({ page }) => {

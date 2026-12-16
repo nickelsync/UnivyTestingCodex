@@ -22,6 +22,7 @@ export default defineConfig({
       WEB_ORIGIN: baseURL,
       SUPABASE_URL: supabase.url,
       SUPABASE_PUBLISHABLE_KEY: supabase.publicKey,
+      SUPABASE_SECRET_KEY: supabase.adminKey,
       DATABASE_URL: supabase.database,
       DIRECT_URL: supabase.database,
     },

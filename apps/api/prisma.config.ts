@@ -58,10 +58,13 @@ export default defineConfig({
   },
   migrations: {
     path: 'prisma/migrations',
-    // Replay Auth foreign keys in Prisma's temporary shadow database.
+    // Stub Supabase-owned relations needed to replay migrations in the shadow database.
     initShadowDb: `
       CREATE SCHEMA IF NOT EXISTS auth;
       CREATE TABLE IF NOT EXISTS auth.users (id UUID PRIMARY KEY);
+      CREATE SCHEMA IF NOT EXISTS storage;
+      CREATE TABLE IF NOT EXISTS storage.buckets (id TEXT PRIMARY KEY, name TEXT NOT NULL, public BOOLEAN NOT NULL);
+      CREATE TABLE IF NOT EXISTS storage.objects (bucket_id TEXT);
     `,
   },
   datasource: { url: process.env.DIRECT_URL },

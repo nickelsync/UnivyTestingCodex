@@ -1,10 +1,10 @@
 # Increment 2 — Discovery
 
 ## Stage 5 — Discovery schema
-- [ ] T5.1 [DB] swipes, matches, user_blocks, reports, notifications with RLS
-- [ ] T5.2 [DB] rooms, room_members, room_invite_codes, room_invites, room_join_requests, room_channels
-- [ ] T5.3 [DB] Seed users and rooms
-- [ ] T5.4 [QA] RLS test suite for new tables
+- [x] T5.1 [DB] swipes, matches, user_blocks, reports, notifications with RLS. Applied locally and verified canonical match uniqueness, data constraints, RLS and Prisma schema parity.
+- [x] T5.2 [DB] rooms, room_members, room_invite_codes, room_invites, room_join_requests, room_channels. Verified local migration, capacity bounds, membership and invitation constraints, RLS, and Prisma schema parity.
+- [x] T5.3 [DB] Seed users and rooms. Verified repeatable local seeding, three sign-ins, and public/private rooms with owners and general channels.
+- [x] T5.4 [QA] RLS test suite for new tables. Verified direct access denial on all 11 tables and reverified that account deletion requires room ownership transfer.
 
 ## Stage 6 — Swipe, match, safety (FR-05, FR-06, FR-07)
 - [ ] T6.1 [API] People candidates and swipe with transactional match

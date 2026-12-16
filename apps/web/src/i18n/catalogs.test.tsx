@@ -24,4 +24,5 @@ test('keeps the catalog keys in sync', () => {
   expect(Object.keys(en.shell).sort()).toEqual(Object.keys(id.shell).sort());
   expect(Object.keys(en.shell.destinations).sort()).toEqual(Object.keys(id.shell.destinations).sort());
   expect(Object.keys(en.notFound).sort()).toEqual(Object.keys(id.notFound).sort());
+  expect(Object.keys(en.profile).sort()).toEqual(Object.keys(id.profile).sort());
 });

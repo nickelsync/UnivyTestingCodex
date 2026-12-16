@@ -1,28 +1,13 @@
-import { HttpStatus, Injectable, type OnModuleDestroy } from '@nestjs/common';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { Injectable } from '@nestjs/common';
 import { privacyVersion, termsVersion, type Consent, type Onboarding } from '@univy/shared';
-import { PrismaClient } from '../../generated/prisma/client';
-import { ApiException } from '../../common/http/api-exception-filter';
+import { Database } from '../../common/database';
 
 @Injectable()
-export class AccountStatus implements OnModuleDestroy {
-  private prisma?: PrismaClient;
-
-  private database() {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) {
-      throw new ApiException(
-        { code: 'AUTH_UNAVAILABLE', message: 'Authentication unavailable' },
-        HttpStatus.SERVICE_UNAVAILABLE,
-        'Configure DATABASE_URL for the API account status check',
-      );
-    }
-    this.prisma ??= new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
-    return this.prisma;
-  }
+export class AccountStatus {
+  constructor(private readonly database: Database) {}
 
   async find(userId: string) {
-    return this.database().supabaseAuthUser.findUnique({
+    return this.database.client.supabaseAuthUser.findUnique({
       where: { id: userId },
       select: {
         profile: { select: { suspendedAt: true } },
@@ -37,7 +22,7 @@ export class AccountStatus implements OnModuleDestroy {
 
   async acceptConsent(userId: string, { termsVersion, privacyVersion, confirmAge }: Consent) {
     const versions = { userId, termsVersion, privacyVersion };
-    await this.database().termsAcceptance.upsert({
+    await this.database.client.termsAcceptance.upsert({
       where: { userId_termsVersion_privacyVersion: versions },
       create: { ...versions, ageConfirmed: confirmAge },
       update: { ageConfirmed: confirmAge },
@@ -45,7 +30,7 @@ export class AccountStatus implements OnModuleDestroy {
   }
 
   async onboardingStatus(userId: string) {
-    const profile = await this.database().profile.findUnique({
+    const profile = await this.database.client.profile.findUnique({
       where: { id: userId },
       select: { nickname: true },
     });
@@ -54,7 +39,7 @@ export class AccountStatus implements OnModuleDestroy {
   }
 
   async submitOnboarding(userId: string, submission: Onboarding) {
-    await this.database().$transaction(async (db) => {
+    await this.database.client.$transaction(async (db) => {
       await db.profile.createMany({ data: { id: userId }, skipDuplicates: true });
       if (submission.intent === 'save') {
         await db.profile.updateMany({
@@ -63,9 +48,5 @@ export class AccountStatus implements OnModuleDestroy {
         });
       }
     });
-  }
-
-  async onModuleDestroy() {
-    await this.prisma?.$disconnect();
   }
 }

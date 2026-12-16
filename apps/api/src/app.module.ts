@@ -7,9 +7,13 @@ import { AccountStatus } from './modules/auth/account-status';
 import { SupabaseIdentity } from './modules/auth/supabase-identity';
 import { ConsentController } from './modules/auth/consent.controller';
 import { OnboardingController } from './modules/auth/onboarding.controller';
+import { Database } from './common/database';
+import { ProfileController } from './modules/profiles/profile-controller';
+import { ProfileService } from './modules/profiles/profile-service';
+import { ProfileSupabase } from './modules/profiles/profile-supabase';
 
 @Module({
-  controllers: [ConsentController, OnboardingController],
+  controllers: [ConsentController, OnboardingController, ProfileController],
   imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
@@ -17,6 +21,9 @@ import { OnboardingController } from './modules/auth/onboarding.controller';
     { provide: APP_GUARD, useClass: AccessGuard },
     AccountStatus,
     SupabaseIdentity,
+    Database,
+    ProfileService,
+    ProfileSupabase,
     {
       provide: APP_PIPE,
       useValue: new StandardSchemaValidationPipe({

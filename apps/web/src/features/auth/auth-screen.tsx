@@ -21,6 +21,7 @@ export async function AuthScreen({ mode, notice }: { mode: AuthMode; notice?: st
           <h1 className="mb-6 text-title leading-tight font-bold">{t(`${mode}Title`)}</h1>
           {notice === 'invalid-link' && <p role="alert" className="mb-4 text-destructive">{t('expired')}</p>}
           {notice === 'updated' && <p role="status" className="mb-4">{t('passwordUpdated')}</p>}
+          {notice === 'deleted' && <p role="status" className="mb-4">{t('accountDeleted')}</p>}
           <AuthForm mode={mode} />
         </div>
       </section>

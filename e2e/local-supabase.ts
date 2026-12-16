@@ -18,6 +18,6 @@ export function localSupabase() {
       database: database.href,
     };
   } catch {
-    throw new Error('Browser tests require the Univy local Supabase stack. Run pnpm exec supabase start.');
+    throw new Error('These tests require the Univy local Supabase stack. Run pnpm exec supabase start.');
   }
 }

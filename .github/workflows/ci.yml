@@ -26,6 +26,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps --only-shell chromium
-      - run: pnpm exec supabase start -x edge-runtime,studio,postgres-meta,storage-api,realtime,postgrest
+      - run: pnpm exec supabase start -x edge-runtime,studio,postgres-meta,realtime,postgrest
       - name: Build and run browser and consent API tests
         run: pnpm test:e2e
+      - run: pnpm test:integration
+      - run: pnpm exec supabase test db

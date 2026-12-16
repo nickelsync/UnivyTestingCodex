@@ -1,20 +1,25 @@
 import 'server-only';
 import { authClient } from './server';
 
-export async function accountRequest(path: '/me/consent' | '/me/onboarding', body?: object) {
+type AccountPath = '/me/consent' | '/me/onboarding' | '/me' | '/me/preferences' | '/uploads/avatar' | `/users/${string}`;
+
+export async function accountRequest(
+  path: AccountPath, body?: object, method = body ? 'POST' : 'GET',
+) {
   const client = await authClient();
   const result = await client?.auth.getSession();
   const token = result?.data.session?.access_token;
   if (!token) return null;
 
   try {
+    const multipart = body instanceof FormData;
     return await fetch(new URL(path, process.env.API_ORIGIN ?? 'http://localhost:3001'), {
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-      method: body ? 'POST' : 'GET',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(method === 'GET' ? 5000 : 35000),
+      method,
+      headers: { Authorization: `Bearer ${token}`, ...(multipart ? {} : { 'Content-Type': 'application/json' }) },
+      body: multipart ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     return null;

@@ -31,7 +31,7 @@ Pass shared Zod schemas as the `schema` option on controller bodies, queries, an
 
 Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `DATABASE_URL` in `apps/api/.env` to enable protected API routes. The global guard verifies the bearer token, checks the verified email and account status, and looks up stored consent for that user. A handler marked `@AllowWithoutConsent()` still requires a verified account in good standing. Use `@Public()` on handlers intended for anonymous access.
 
-To exercise the guard with a real token, run API tests with `UNIVY_LOCAL_AUTH_TEST=1` and the local Supabase settings in the process environment. The integration test also uses the local `SUPABASE_SECRET_KEY` to create and remove its temporary account.
+With local Supabase running, apply the database migrations and run `pnpm build` followed by `pnpm test:integration`. The runner reads the local Supabase settings from the CLI and uses temporary accounts to test authorization, profile privacy, avatar Storage, and account deletion. CI runs this suite after the browser tests.
 
 ## Web design foundation
 
@@ -53,7 +53,22 @@ After email verification, users accept the current Terms and Privacy versions an
 
 After consent, users can set a nickname and a Student or Mentor profile tag, or skip to Home. Accounts that skip can return to setup from Swipe or Chats, where a nickname is required.
 
+### Profile and settings API
+
+Open Profile from the app navigation to edit your profile or upload an avatar. The Settings link opens privacy, language, theme, and password-confirmed account deletion.
+
+- Read or patch your profile at `/me` and preferences at `/me/preferences`. A profile patch can replace the ordered `skills` or `interests` lists, with up to 10 names of at most 120 characters each. Send an empty list to clear it.
+- `GET /users/:id` makes another account's profile available when it has opted into discovery and has a nickname. Its skills and interests require a separate visibility preference.
+- `POST /uploads/avatar` accepts one multipart field named `file` containing a JPEG, PNG, or WebP of up to 5 MiB. The server decodes and re-encodes the image as WebP without input metadata and returns an `avatarUrl` signed for five minutes. Legacy avatars are upgraded before a new signed URL is issued.
+- `DELETE /me` takes a JSON body with the current `password`. Room Owners must transfer ownership first. After that, deletion removes the account's avatar objects and Auth account. Database foreign keys remove the profile, preferences, and related account data.
+
+Set `SUPABASE_SECRET_KEY` in `apps/api/.env` to the local secret or service role key for signed avatar access and Auth administration. Keep it on the API server.
+
+A saved account theme takes precedence when signed in. Accounts without saved preferences use the current browser theme, which defaults to dark.
+
 ## Local database
+
+After applying migrations, set a local test password of at least eight characters in `UNIVY_SEED_PASSWORD` in `apps/api/.env` and run `pnpm db:seed`. Sign in as `univy-seed-mentor@example.test`, `univy-seed-student@example.test`, or `univy-seed-private@example.test`. Rerunning the seed preserves existing passwords, profiles, and rooms.
 
 Use Node.js 24 LTS for the Prisma tooling. Start Docker Desktop, then run `pnpm exec supabase start` from the repository root. The first start downloads the local Supabase images.
 
@@ -67,7 +82,9 @@ pnpm --filter @univy/api db:status
 pnpm exec supabase test db
 ```
 
-Apply Univy's checked-in migrations through Prisma. For a new migration, use `pnpm --filter @univy/api exec prisma migrate dev --create-only --name <name>` against the local database and include the reviewed migration SQL in the same change as its schema. The Prisma config declares Supabase Auth tables and enums as external. Refresh that list if a Supabase update adds Auth objects, and keep Auth DDL out of Univy migrations. The account database tests roll back their fixtures and temporary grants. Run `pnpm exec supabase stop` to stop the local stack and keep its data.
+Apply Univy's checked-in migrations through Prisma. Keep local Supabase Storage enabled so the migrations can provision the private `avatars` bucket. The API authorizes avatar access and will issue signed URLs. Profile skills, interests, and preferences are accessed through the API. Discoverability and visibility of skills and interests default to off.
+
+For a new migration, use `pnpm --filter @univy/api exec prisma migrate dev --create-only --name <name>` against the local database and include the reviewed migration SQL in the same change as its schema. The Prisma config declares Supabase Auth tables and enums as external. Refresh that list if a Supabase update adds Auth objects, and keep Auth DDL out of Univy migrations. The account database tests roll back their fixtures and temporary grants. Run `pnpm exec supabase stop` to stop the local stack and keep its data.
 
 ## Using this pack with Codex
 

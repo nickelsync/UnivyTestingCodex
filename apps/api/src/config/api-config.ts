@@ -15,6 +15,7 @@ const apiConfigSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   SUPABASE_URL: z.preprocess((value) => value === '' ? undefined : value, webOrigin.optional()),
   SUPABASE_PUBLISHABLE_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
+  SUPABASE_SECRET_KEY: z.preprocess((value) => value === '' ? undefined : value, z.string().min(1).optional()),
 }).refine((config) => Boolean(config.SUPABASE_URL) === Boolean(config.SUPABASE_PUBLISHABLE_KEY), {
   path: ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'],
 });

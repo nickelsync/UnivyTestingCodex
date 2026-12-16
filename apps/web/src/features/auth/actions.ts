@@ -8,6 +8,7 @@ import { routing } from '@/i18n/routing';
 import { authConfig, recoveryCookie } from './config';
 import type { AuthMode, AuthState } from './form-state';
 import { authClient } from './server';
+import { readPreferences } from '@/features/profile/data';
 
 function field(form: FormData, name: string) {
   const value = form.get(name);
@@ -38,7 +39,8 @@ export async function submitAuth(mode: AuthMode, requestedLocale: string, _previ
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error?.code === 'email_not_confirmed') return { error: 'unverified' };
       if (error || !data.user?.email_confirmed_at) return { error: 'invalidLogin' };
-      return redirect(getPathname({ href: '/home', locale }));
+      const preferred = locale === routing.defaultLocale ? (await readPreferences())?.locale : locale;
+      return redirect(getPathname({ href: '/home', locale: preferred ?? locale }));
     }
     case 'register': {
       const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: callback } });

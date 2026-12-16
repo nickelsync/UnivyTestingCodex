@@ -28,7 +28,7 @@ See the [Stage 0 decision record](../docs/decisions/stage-0.md).
 - [x] T3.6 [QA] E2E register → consent → home; API blocks users without consent. Verified the Mailpit registration flow and 403 CONSENT_REQUIRED on authenticated onboarding reads and writes before consent.
 
 ## Stage 4 — Profile and settings (FR-03, FR-04)
-- [ ] T4.1 [DB] profile_skills, profile_interests, user_preferences, avatar bucket
-- [ ] T4.2 [API] Profile, preferences, avatar upload, delete account
-- [ ] T4.3 [WEB] Profile view/edit and settings
-- [ ] T4.4 [QA] Privacy, validation, deletion, RLS tests
+- [x] T4.1 [DB] profile_skills, profile_interests, user_preferences, avatar bucket. Applied locally and verified Prisma schema parity, RLS, list limits, and private Storage with signed URLs.
+- [x] T4.2 [API] Profile, preferences, avatar upload, delete account. Verified profile visibility, signed avatar replacement, password confirmation, and retryable account deletion against local Supabase.
+- [x] T4.3 [WEB] Profile view/edit and settings. Verified editing, avatar upload, privacy and appearance preferences, offline controls, and password-confirmed deletion in Chromium.
+- [x] T4.4 [QA] Privacy, validation, deletion, RLS tests. Reverified avatar metadata removal, legacy avatar upgrade, theme persistence, privacy, account deletion, and direct-access denial on local Supabase.

@@ -6,14 +6,14 @@ test('keeps Indonesian URLs canonical and renders English on a direct link', asy
 
   await expect(page).toHaveURL((url) => url.pathname === '/profile' && url.search === '?view=summary');
   await expect(page.locator('html')).toHaveAttribute('lang', 'id');
-  await expect(page.getByRole('heading', { name: 'Profil' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profil', exact: true, level: 1 })).toBeVisible();
 
   const response = await page.goto('/en/profile');
   expect(await response?.text()).toContain('<html lang="en"');
   const navigation = page.getByRole('navigation', { name: 'Main navigation' });
   await expect(navigation.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
-  await expect(page.getByText('This page is coming soon.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Edit profile', exact: true })).toBeVisible();
 });
 
 test('switches languages and keeps the route, parameters, fragment, and navigation locale', async ({ page }) => {
