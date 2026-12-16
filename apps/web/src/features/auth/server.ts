@@ -3,9 +3,10 @@ import { cookies } from 'next/headers';
 import { authConfig, sessionCookie } from './config';
 
 export async function authClient({ writable = false } = {}) {
+  // Keep session-dependent pages dynamic even when auth is configured only at runtime.
+  const jar = await cookies();
   const config = authConfig();
   if (!config) return null;
-  const jar = await cookies();
   return createServerClient(config.url, config.key, {
     cookieOptions: { name: sessionCookie, httpOnly: true, secure: config.origin.startsWith('https:') },
     cookies: {

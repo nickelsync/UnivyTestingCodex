@@ -52,6 +52,11 @@ test('registers, requires consent on the web and API, and preserves access after
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Verify your email before signing in.', { exact: true })).toBeVisible();
   await page.goto(await mailLink(email, 'signup'));
+  const cookies = await page.context().cookies();
+  expect(cookies.some(({ name, httpOnly }) => httpOnly && /^univy-auth(?:\.\d+)?$/.test(name)),
+    'Email verification should establish an HTTP-only session').toBe(true);
+  const consent = await page.request.get('/en/consent', { maxRedirects: 0 });
+  expect(consent.status(), 'A verified session should be able to load the consent page').toBe(200);
   await expect(page).toHaveURL(/\/en\/consent$/);
   await page.goto('/en/home');
   await expect(page).toHaveURL(/\/en\/consent$/);
