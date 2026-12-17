@@ -1,10 +1,10 @@
 # Increment 3 — Rooms and Chat
 
 ## Stage 9 — Roles and channels (FR-11, FR-12)
-- [ ] T9.1 [API] Permission matrix in shared package and role guard
-- [ ] T9.2 [API] Member management, ownership transfer, channels, audit log
-- [ ] T9.3 [WEB] Room layout with three areas, channel list, member panel
-- [ ] T9.4 [QA] Every matrix cell tested
+- [x] T9.1 [API] Permission matrix in shared package and role guard. Verified room membership, role and account denials, and admission regressions on local Supabase.
+- [x] T9.2 [API] Member management, ownership transfer, channels, audit log. Verified permission denials, ownership contention, transactional audit events, and audit-table RLS on local Supabase.
+- [x] T9.3 [WEB] Room layout with three areas, channel list, member panel. Verified keyboard tabs, authenticated channel and member panels, and the 360 px layout in Chromium.
+- [x] T9.4 [QA] Every matrix cell tested. Verified 65 permission-role combinations, 14 route mappings, member rank rules, and preservation of the active room tab across channel and member pagination.
 
 ## Stage 10 — Discussion and DM (FR-13, FR-14)
 - [ ] T10.1 [DB] Message, reaction, attachment, conversation tables; RLS; broadcast triggers

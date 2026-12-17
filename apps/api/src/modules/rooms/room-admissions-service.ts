@@ -1,28 +1,23 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
-  privacyVersion, termsVersion, type CreateRoomCode, type CursorPageQuery, type JoinRoom,
+  privacyVersion, roomPermissions, termsVersion, type CreateRoomCode, type CursorPageQuery, type JoinRoom,
   type RoomInviteDecision, type RoomRequestDecision,
 } from '@univy/shared';
 import { Database } from '../../common/database';
 import { ApiException } from '../../common/http/api-exception-filter';
 import { lockUserPair, orderedUserPair, unblockedFrom } from '../../common/user-pair';
-import type { Prisma, RoomRole, RoomVisibility } from '../../generated/prisma/client';
+import type { Prisma } from '../../generated/prisma/client';
+import { requireRoomPermission, roomNotFound as notFound } from './room-authorization';
+import { activeRoomCode, hashCode } from './room-code';
+import { lockRoom } from './room-lock';
 
 type Tx = Prisma.TransactionClient;
-type LockedRoom = { id: string; visibility: RoomVisibility; capacity: number };
-const managerRoles: RoomRole[] = ['owner', 'admin', 'moderator'];
-export function canManageAdmissions(role: RoomRole | null): boolean {
-  return role !== null && managerRoles.includes(role);
-}
+type LockedRoom = Awaited<ReturnType<typeof lockRoom>>;
 const membership = { roomId: true, userId: true, role: true } as const;
 const invitation = { id: true, roomId: true, inviteeId: true, status: true } as const;
 const joinRequest = { id: true, roomId: true, requesterId: true, status: true } as const;
 const codeMetadata = { id: true, createdAt: true, expiresAt: true, revokedAt: true } as const;
-
-function notFound(): never {
-  throw new ApiException({ code: 'ROOM_NOT_FOUND', message: 'Room not found or unavailable' }, HttpStatus.NOT_FOUND);
-}
 
 function conflict(code: string, message: string): never {
   throw new ApiException({ code, message }, HttpStatus.CONFLICT);
@@ -31,10 +26,6 @@ function conflict(code: string, message: string): never {
 function cursorPage<T extends { id: string }>(rows: T[], limit: number) {
   const items = rows.slice(0, limit);
   return { items, nextCursor: rows.length > limit ? items[limit - 1].id : null };
-}
-
-function hashCode(code: string) {
-  return createHash('sha256').update(code).digest('hex');
 }
 
 @Injectable()
@@ -54,7 +45,7 @@ export class RoomAdmissionsService {
       } else if (room.visibility === 'private') {
         if (!('code' in input)) notFound();
         const code = await db.roomInviteCode.findFirst({
-          where: { roomId, codeHash: hashCode(input.code), revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+          where: { roomId, ...activeRoomCode(input.code, now) },
           select: { id: true },
         });
         if (!code) notFound();
@@ -160,7 +151,7 @@ export class RoomAdmissionsService {
       if (pending) return pending;
       const request = await db.roomJoinRequest.create({ data: { roomId, requesterId }, select: joinRequest });
       const recipients = await db.roomMember.findMany({
-        where: { roomId, role: { in: managerRoles }, user: unblockedFrom(requesterId) }, select: { userId: true },
+        where: { roomId, role: { in: [...roomPermissions.manageAdmissions] }, user: unblockedFrom(requesterId) }, select: { userId: true },
       });
       await db.notification.createMany({ data: recipients.map(({ userId }) => ({
         recipientId: userId, kind: 'join_request', payload: { roomId, requestId: request.id },
@@ -193,10 +184,7 @@ export class RoomAdmissionsService {
   private withRoom<T>(roomId: string, work: (db: Tx, room: LockedRoom, now: Date) => Promise<T>) {
     return this.database.client.$transaction(async (db) => {
       // All admission paths take this lock before reading membership or claiming a seat.
-      const [room] = await db.$queryRaw<LockedRoom[]>`
-        SELECT id, visibility::text AS visibility, capacity FROM public.rooms WHERE id = ${roomId}::uuid FOR UPDATE
-      `;
-      if (!room) notFound();
+      const room = await lockRoom(db, roomId);
       const [{ now }] = await db.$queryRaw<{ now: Date }[]>`SELECT statement_timestamp()::timestamptz(3) AS now`;
       return work(db, room, now);
     }, { isolationLevel: 'ReadCommitted' });
@@ -218,12 +206,9 @@ export class RoomAdmissionsService {
     return member;
   }
 
-  private async requireManager(db: Tx, roomId: string, actorId: string) {
-    const member = await this.findMembership(db, roomId, actorId);
-    if (!member) notFound();
-    if (!canManageAdmissions(member.role)) throw new ApiException(
-      { code: 'ROOM_PERMISSION_DENIED', message: 'This room role cannot manage admissions' }, HttpStatus.FORBIDDEN,
-    );
+  private requireManager(db: Tx, roomId: string, actorId: string) {
+    // Recheck membership after acquiring the room lock, even on guarded routes.
+    return requireRoomPermission(db, roomId, actorId, 'manageAdmissions');
   }
 
   private async requireAvailablePair(db: Tx, actorId: string, userId: string, requireConsent = false) {

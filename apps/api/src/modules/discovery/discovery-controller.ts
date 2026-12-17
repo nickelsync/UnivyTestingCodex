@@ -15,7 +15,7 @@ export class DiscoveryController {
   @Get('discovery/rooms')
   @Header('Cache-Control', 'no-store')
   roomCandidates(@Req() request: { user: AuthenticatedUser }, @Query({ schema: peopleCandidatesQuerySchema }) query: PeopleCandidatesQuery) {
-    return this.rooms.list(request.user.id, query, true);
+    return this.rooms.list(request.user.id, query, 'discovery');
   }
 
   @Get('discovery/people')

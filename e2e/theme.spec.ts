@@ -37,7 +37,7 @@ test('restores the light theme on a small screen with enlarged text', async ({ p
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
 
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 247, 242)');
-  const heading = page.getByRole('heading', { name: 'Univy' });
+  const heading = page.getByRole('heading', { name: 'Halo, Shell tester!' });
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-size', '80px');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

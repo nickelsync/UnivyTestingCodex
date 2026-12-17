@@ -1,12 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { CreatedRoom, CreateRoom, CursorPageQuery, RoomDetail, RoomSummary } from '@univy/shared';
+import { hasRoomPermission, type CreatedRoom, type CreateRoom, type CursorPageQuery, type RoomDetail, type RoomSummary } from '@univy/shared';
 import { Database } from '../../common/database';
 import { ApiException } from '../../common/http/api-exception-filter';
 import { lockProfileAccount } from '../../common/profile-lock';
 import type { Prisma, ProfileTag } from '../../generated/prisma/client';
-import { canManageAdmissions } from './room-admissions-service';
 
-function summarySelect(userId: string) {
+export function summarySelect(userId: string) {
   return {
     id: true, name: true, category: true, tags: true, level: true, visibility: true, capacity: true,
     members: { where: { userId }, select: { role: true } },
@@ -14,7 +13,7 @@ function summarySelect(userId: string) {
   } satisfies Prisma.RoomSelect;
 }
 
-function roomSummary({ members, _count, ...room }: Prisma.RoomGetPayload<{ select: ReturnType<typeof summarySelect> }>): RoomSummary {
+export function roomSummary({ members, _count, ...room }: Prisma.RoomGetPayload<{ select: ReturnType<typeof summarySelect> }>): RoomSummary {
   return { ...room, role: members[0]?.role ?? null, memberCount: _count.members };
 }
 
@@ -26,10 +25,12 @@ function visibleTo(userId: string): Prisma.RoomWhereInput {
 export class RoomsService {
   constructor(private readonly database: Database) {}
 
-  async list(userId: string, { cursor, limit }: CursorPageQuery, discovery = false) {
-    const visibility: Prisma.RoomWhereInput = discovery
-      ? { visibility: 'public', members: { none: { userId } } }
-      : visibleTo(userId);
+  async list(userId: string, { cursor, limit }: CursorPageQuery, scope: 'visible' | 'discovery' | 'mine') {
+    const visibility = ({
+      visible: visibleTo(userId),
+      discovery: { visibility: 'public', members: { none: { userId } } },
+      mine: { members: { some: { userId } } },
+    } satisfies Record<typeof scope, Prisma.RoomWhereInput>)[scope];
     const rows = await this.database.client.room.findMany({
       where: { ...visibility, id: { gt: cursor } }, select: summarySelect(userId),
       orderBy: { id: 'asc' }, take: limit + 1,
@@ -49,7 +50,7 @@ export class RoomsService {
       where: { roomId: id, room: { members: { some: { userId } } } },
       select: { id: true, name: true }, orderBy: { name: 'asc' },
     }) : [];
-    return { ...summary, description, channels, canManageAdmissions: canManageAdmissions(summary.role) };
+    return { ...summary, description, channels, canManageAdmissions: hasRoomPermission(summary.role, 'manageAdmissions') };
   }
 
   async create(userId: string, input: CreateRoom): Promise<CreatedRoom> {

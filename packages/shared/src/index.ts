@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import type { RoomRole } from './room-permissions';
+import { roomRoleSchema } from './room-permissions';
+
+export * from './room-permissions';
 
 export const APP_NAME = 'Univy';
 export const termsVersion = '1.0';
@@ -67,6 +71,8 @@ export const cursorPageQuerySchema = z.strictObject({
   limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.int().min(1).max(100)).default(30),
 });
 export type CursorPageQuery = z.infer<typeof cursorPageQuerySchema>;
+export const roomListQuerySchema = cursorPageQuerySchema.extend({ scope: z.literal('mine').optional() });
+export type RoomListQuery = z.infer<typeof roomListQuerySchema>;
 export const peopleCandidatesQuerySchema = cursorPageQuerySchema;
 export type PeopleCandidatesQuery = z.infer<typeof peopleCandidatesQuerySchema>;
 export interface CursorPage<T> {
@@ -138,6 +144,14 @@ export type CreatedRoom = Omit<CreateRoom, 'description'> & {
 };
 
 export const roomCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
+const searchText = z.string().trim().max(120).refine((value) => !value.includes('\0'));
+export const userSearchQuerySchema = cursorPageQuerySchema.extend({ q: searchText.optional(), tag: profileTag.optional() });
+export const roomSearchQuerySchema = cursorPageQuerySchema.extend({
+  q: searchText.optional(), category: searchText.optional(), tag: searchText.optional(), level: createRoomSchema.shape.level.optional(),
+});
+export const roomCodeLookupSchema = z.strictObject({ code: roomCodeSchema });
+export type UserSearchQuery = z.infer<typeof userSearchQuerySchema>;
+export type RoomSearchQuery = z.infer<typeof roomSearchQuerySchema>;
 export const joinRoomSchema = z.union([
   z.strictObject({ code: roomCodeSchema }),
   z.strictObject({ inviteId: canonicalIdSchema }),
@@ -147,12 +161,20 @@ export const createRoomCodeSchema = z.strictObject({ expiresAt: z.iso.datetime()
 export const inviteRoomUserSchema = z.strictObject({ userId: canonicalIdSchema });
 export const resolveRoomInviteSchema = z.strictObject({ decision: z.enum(['declined', 'revoked']) });
 export const reviewRoomRequestSchema = z.strictObject({ decision: z.enum(['approved', 'rejected']) });
+export const changeRoomMemberRoleSchema = z.strictObject({ role: roomRoleSchema.exclude(['owner']) });
+export const transferRoomOwnershipSchema = z.strictObject({ userId: canonicalIdSchema });
+export const roomChannelNameSchema = z.strictObject({ name: z.string().trim().min(1).max(64).regex(/^[^\p{Cc}]+$/u) });
+export type ChangeRoomMemberRole = z.infer<typeof changeRoomMemberRoleSchema>;
+export type TransferRoomOwnership = z.infer<typeof transferRoomOwnershipSchema>;
+export type RoomChannelName = z.infer<typeof roomChannelNameSchema>;
+export type RoomMemberSummary = { userId: string; nickname: string | null; role: RoomRole };
+export type RoomChannelSummary = { id: string; name: string };
 export type JoinRoom = z.infer<typeof joinRoomSchema>;
 export type CreateRoomCode = z.infer<typeof createRoomCodeSchema>;
 export type RoomInviteDecision = z.infer<typeof resolveRoomInviteSchema>['decision'];
 export type RoomRequestDecision = z.infer<typeof reviewRoomRequestSchema>['decision'];
 export type RoomSummary = Pick<CreatedRoom, 'id' | 'name' | 'category' | 'tags' | 'level' | 'visibility' | 'capacity'> & {
   memberCount: number;
-  role: 'owner' | 'admin' | 'moderator' | 'mentor' | 'member' | null;
+  role: RoomRole | null;
 };
 export type RoomDetail = RoomSummary & Pick<CreatedRoom, 'description' | 'channels'> & { canManageAdmissions: boolean };

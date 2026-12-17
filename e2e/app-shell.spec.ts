@@ -39,7 +39,7 @@ test('adapts the same five links to the bottom bar, tablet rail, and desktop sid
     await page.setViewportSize({ width, height });
     await expect(navigation.getByText('Beranda')).toBeVisible();
     expect((await navigation.boundingBox())!.width).toBeGreaterThan(180);
-    await expect(page.getByText('Cari orang atau ruang')).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Cari orang atau ruang' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
@@ -56,7 +56,7 @@ test('opens the navigation destinations and keeps exactly one current page', asy
     ['Ruang', '/rooms', 'Ruang'],
     ['Pesan', '/chats', 'Pesan'],
     ['Profil', '/profile', 'Profil'],
-    ['Beranda', '/home', 'Univy'],
+    ['Beranda', '/home', 'Halo, Shell tester!'],
   ]) {
     const link = navigation.getByRole('link', { name: label });
     await link.click();

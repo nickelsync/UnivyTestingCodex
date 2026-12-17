@@ -8,6 +8,7 @@ import {
 } from '@univy/shared';
 import type { AuthenticatedUser } from '../auth/access-policy';
 import { RoomAdmissionsService } from './room-admissions-service';
+import { RequireRoomPermission } from './room-role-guard';
 
 type AuthRequest = { user: AuthenticatedUser };
 
@@ -31,6 +32,7 @@ export class RoomAdmissionsController {
   }
 
   @Get(':roomId/codes')
+  @RequireRoomPermission('manageAdmissions')
   @Header('Cache-Control', 'no-store')
   codes(@Req() request: AuthRequest, @Param('roomId', { schema: canonicalIdSchema }) roomId: string,
     @Query({ schema: cursorPageQuerySchema }) page: CursorPageQuery) {
@@ -38,6 +40,7 @@ export class RoomAdmissionsController {
   }
 
   @Post(':roomId/codes')
+  @RequireRoomPermission('manageAdmissions')
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   createCode(@Req() request: AuthRequest, @Param('roomId', { schema: canonicalIdSchema }) roomId: string,
@@ -46,6 +49,7 @@ export class RoomAdmissionsController {
   }
 
   @Delete(':roomId/codes/:id')
+  @RequireRoomPermission('manageAdmissions')
   @HttpCode(204)
   revokeCode(@Req() request: AuthRequest, @Param('roomId', { schema: canonicalIdSchema }) roomId: string,
     @Param('id', { schema: canonicalIdSchema }) id: string) {
@@ -59,6 +63,7 @@ export class RoomAdmissionsController {
   }
 
   @Post(':roomId/invitations')
+  @RequireRoomPermission('manageAdmissions')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   invite(@Req() request: AuthRequest, @Param('roomId', { schema: canonicalIdSchema }) roomId: string,
@@ -74,6 +79,7 @@ export class RoomAdmissionsController {
   }
 
   @Get(':roomId/join-requests')
+  @RequireRoomPermission('manageAdmissions')
   @Header('Cache-Control', 'no-store')
   joinRequests(@Req() request: AuthRequest, @Param('roomId', { schema: canonicalIdSchema }) roomId: string,
     @Query({ schema: cursorPageQuerySchema }) page: CursorPageQuery) {
@@ -87,6 +93,7 @@ export class RoomAdmissionsController {
   }
 
   @Patch(':roomId/join-requests/:id')
+  @RequireRoomPermission('manageAdmissions')
   reviewRequest(@Req() request: AuthRequest, @Param('roomId', { schema: canonicalIdSchema }) roomId: string,
     @Param('id', { schema: canonicalIdSchema }) id: string,
     @Body({ schema: reviewRoomRequestSchema }) input: { decision: RoomRequestDecision }) {

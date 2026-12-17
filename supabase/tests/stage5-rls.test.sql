@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET LOCAL search_path TO public, extensions;
-SELECT plan(103);
+SELECT plan(112);
 
 INSERT INTO auth.users (id) VALUES
     ('84dcae12-4e83-4f12-a620-e9e95956ac61'),
@@ -26,6 +26,8 @@ INSERT INTO public.room_invites (room_id, inviter_id, invitee_id)
 VALUES ('88a63341-71ba-4cec-972c-6925ae3ccbc2', '85df0274-6279-4ac4-be70-ba5c67805663', '84dcae12-4e83-4f12-a620-e9e95956ac61');
 INSERT INTO public.room_join_requests (room_id, requester_id) VALUES ('88a63341-71ba-4cec-972c-6925ae3ccbc2', '85df0274-6279-4ac4-be70-ba5c67805663');
 INSERT INTO public.room_channels (room_id, name) VALUES ('88a63341-71ba-4cec-972c-6925ae3ccbc2', 'general');
+INSERT INTO public.room_audit_logs (room_id, actor_id, action)
+VALUES ('88a63341-71ba-4cec-972c-6925ae3ccbc2', '84dcae12-4e83-4f12-a620-e9e95956ac61', 'channel_created');
 
 CREATE TEMP TABLE rls_room_fixtures (table_name name PRIMARY KEY, key_column name, key_value uuid, fixture jsonb);
 INSERT INTO rls_room_fixtures (table_name, key_column, key_value) VALUES
@@ -39,7 +41,8 @@ INSERT INTO rls_room_fixtures (table_name, key_column, key_value) VALUES
     ('room_invite_codes', 'room_id', '88a63341-71ba-4cec-972c-6925ae3ccbc2'),
     ('room_invites', 'room_id', '88a63341-71ba-4cec-972c-6925ae3ccbc2'),
     ('room_join_requests', 'room_id', '88a63341-71ba-4cec-972c-6925ae3ccbc2'),
-    ('room_channels', 'room_id', '88a63341-71ba-4cec-972c-6925ae3ccbc2');
+    ('room_channels', 'room_id', '88a63341-71ba-4cec-972c-6925ae3ccbc2'),
+    ('room_audit_logs', 'room_id', '88a63341-71ba-4cec-972c-6925ae3ccbc2');
 
 -- Capture existing fixture rows as the database owner. Temporary grants and pass-through
 -- policies isolate the effect of the production restrictive policies.
@@ -63,8 +66,8 @@ END
 $fixtures$;
 GRANT SELECT ON rls_room_fixtures TO anon, authenticated;
 
-SELECT is((SELECT count(fixture) FROM rls_room_fixtures), 11::bigint,
-    'the database owner can read the fixture on each Stage 5 table');
+SELECT is((SELECT count(fixture) FROM rls_room_fixtures), 12::bigint,
+    'the database owner can read each discovery, room, and audit fixture');
 
 CREATE FUNCTION pg_temp.stage5_affected_rows(statement text)
 RETURNS bigint LANGUAGE plpgsql SECURITY INVOKER AS $body$

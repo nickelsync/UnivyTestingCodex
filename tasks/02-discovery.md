@@ -21,6 +21,6 @@
 - [x] T7.5 [QA] Last-seat race; private room access denied without permission. Verified PostgreSQL contention, private detail denial before join and after leave, localized HTTP 404 responses, and keyboard focus after join and approval.
 
 ## Stage 8 — Home and search (FR-08)
-- [ ] T8.1 [API] User and public room search with filters and pagination; code lookup
-- [ ] T8.2 [WEB] Home and search screens with debounce
-- [ ] T8.3 [QA] Hidden profiles and private rooms never leak
+- [x] T8.1 [API] User and public room search with filters and pagination; code lookup. Verified visibility filters, cursor pagination, and exact active-code lookup on local Supabase.
+- [x] T8.2 [WEB] Home and search screens with debounce. Verified responsive Home, debounced filters and pagination, offline feedback, and exact-code preview and join in Chromium.
+- [x] T8.3 [QA] Hidden profiles and private rooms never leak. Verified visibility, RLS, rejection of overlong codes, and accessible exact-code previews in Chromium against local Supabase.

@@ -62,8 +62,9 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
       await app.init();
       const db = app.get(Database).client;
       const api = request(app.getHttpServer());
+      const searchTerm = `QA ${randomUUID().slice(0, 8)}`;
 
-      async function account({ nickname = 'Swipe tester', discoverable = true, showSkillsInterests = false } = {}) {
+      async function account({ nickname = searchTerm, tag = 'student', discoverable = true, showSkillsInterests = false } = {}) {
         const email = `discovery-${randomUUID()}@example.com`;
         const password = randomUUID();
         const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
@@ -71,7 +72,7 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
         assert.ok(id, 'created temporary account');
         ids.push(id);
         await db.profile.create({ data: {
-          id, nickname,
+          id, nickname, tag,
           skills: { create: { slot: 1, name: 'SQL' } },
           interests: { create: { slot: 1, name: 'Music' } },
         } });
@@ -90,7 +91,7 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
       }
 
       const actor = await signIn(await account());
-      const other = await signIn(await account({ showSkillsInterests: true }));
+      const other = await signIn(await account({ tag: 'mentor', showSkillsInterests: true }));
       const passTarget = await signIn(await account());
       const hidden = await account({ discoverable: false });
       const defaultsToHidden = await account({ discoverable: null });
@@ -110,6 +111,20 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
       await people(suspended).expect(403).expect(({ body }) => assert.equal(body.code, 'ACCOUNT_SUSPENDED'));
 
       const [{ id: firstId }, { id: secondId }] = [other, passTarget].sort((a, b) => a.id.localeCompare(b.id));
+      const search = (query) => api.get('/search/users').auth(actor.token, { type: 'bearer' }).query(query);
+      await api.get('/search/users').expect(401);
+      await search({ tag: 'admin' }).expect(400);
+      const { body: firstSearch } = await search({ q: searchTerm.toUpperCase(), limit: 1 }).expect(200).expect('Cache-Control', 'no-store');
+      assert.deepEqual(firstSearch.items.map(({ id }) => id), [firstId]);
+      assert.equal(firstSearch.nextCursor, firstId);
+      const { body: secondSearch } = await search({ q: searchTerm, limit: 1, cursor: firstId }).expect(200);
+      assert.deepEqual(secondSearch.items.map(({ id }) => id), [secondId]);
+      assert.equal(secondSearch.nextCursor, null);
+      const searchProfile = [...firstSearch.items, ...secondSearch.items].find(({ id }) => id === passTarget.id);
+      for (const field of ['skills', 'interests', 'avatarPath']) assert.equal(Object.hasOwn(searchProfile, field), false);
+      const { body: mentorSearch } = await search({ q: searchTerm, tag: 'mentor' }).expect(200);
+      assert.deepEqual(mentorSearch.items.map(({ id }) => id), [other.id]);
+      await search({ q: `${searchTerm}%` }).expect(200, { items: [], nextCursor: null });
       const { body: before } = await people().query({ limit: 100 }).expect(200);
       assert.deepEqual(before.items.map(({ id }) => id).filter((id) => ids.includes(id)), [firstId, secondId]);
       const visibleLabels = before.items.find(({ id }) => id === other.id);

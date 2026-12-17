@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Header, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { canonicalIdSchema, createRoomSchema, cursorPageQuerySchema, type CreateRoom, type CursorPageQuery } from '@univy/shared';
+import { canonicalIdSchema, createRoomSchema, roomListQuerySchema, type CreateRoom, type RoomListQuery } from '@univy/shared';
 import type { AuthenticatedUser } from '../auth/access-policy';
 import { RoomsService } from './rooms-service';
 
@@ -11,8 +11,8 @@ export class RoomsController {
 
   @Get()
   @Header('Cache-Control', 'no-store')
-  list(@Req() request: { user: AuthenticatedUser }, @Query({ schema: cursorPageQuerySchema }) query: CursorPageQuery) {
-    return this.rooms.list(request.user.id, query);
+  list(@Req() request: { user: AuthenticatedUser }, @Query({ schema: roomListQuerySchema }) query: RoomListQuery) {
+    return this.rooms.list(request.user.id, query, query.scope === 'mine' ? 'mine' : 'visible');
   }
 
   @Get(':id/detail')

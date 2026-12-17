@@ -30,6 +30,8 @@ model SupabaseAuthUser {
   roomInvites     RoomInvite[] @relation("RoomInvitee")
   joinRequests    RoomJoinRequest[] @relation("RoomRequester")
   reviewedRequests RoomJoinRequest[] @relation("RoomReviewer")
+  roomAuditsActed RoomAuditLog[] @relation("RoomAuditActor")
+  roomAuditsTargeted RoomAuditLog[] @relation("RoomAuditTarget")
 
   @@map("users")
   @@schema("auth")
@@ -325,6 +327,7 @@ model Room {
   invites     RoomInvite[]
   requests    RoomJoinRequest[]
   channels    RoomChannel[]
+  auditLogs   RoomAuditLog[]
 
   @@index([visibility, createdAt(sort: Desc), id(sort: Desc)])
   @@map("rooms")
@@ -409,5 +412,38 @@ model RoomChannel {
 
   @@unique([roomId, name])
   @@map("room_channels")
+  @@schema("public")
+}
+
+enum RoomAuditAction {
+  member_role_changed
+  member_removed
+  ownership_transferred
+  channel_created
+  channel_renamed
+  channel_deleted
+
+  @@map("room_audit_action")
+  @@schema("public")
+}
+
+model RoomAuditLog {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roomId       String            @map("room_id") @db.Uuid
+  actorId      String?           @map("actor_id") @db.Uuid
+  targetUserId String?           @map("target_user_id") @db.Uuid
+  channelId    String?           @map("channel_id") @db.Uuid
+  action       RoomAuditAction
+  oldRole      RoomRole?         @map("old_role")
+  newRole      RoomRole?         @map("new_role")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  room         Room              @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  actor        SupabaseAuthUser? @relation("RoomAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  target       SupabaseAuthUser? @relation("RoomAuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([roomId, createdAt, id])
+  @@index([actorId])
+  @@index([targetUserId])
+  @@map("room_audit_logs")
   @@schema("public")
 }

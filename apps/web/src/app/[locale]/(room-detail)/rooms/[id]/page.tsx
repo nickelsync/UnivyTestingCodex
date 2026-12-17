@@ -1,20 +1,23 @@
-import { canonicalIdSchema } from '@univy/shared';
+import { canonicalIdSchema, type RoomChannelSummary, type RoomDetail, type RoomMemberSummary } from '@univy/shared';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { inputClass, panel } from '@/features/profile/profile-card';
 import { roomAction } from '@/features/rooms/actions';
 import { readRoom, roomCursor, roomPage, type JoinRequest } from '@/features/rooms/data';
 import { RoomForm } from '@/features/rooms/room-form';
 import { RoomMeta } from '@/features/rooms/room-meta';
+import { RoomWorkspace } from '@/features/rooms/room-workspace';
 import { Link } from '@/i18n/navigation';
 
 export default async function RoomPage({ params, searchParams }: PageProps<'/[locale]/rooms/[id]'>) {
   const id = canonicalIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
-  const [room, locale, t, { cursor }] = await Promise.all([readRoom(id.data), getLocale(), getTranslations('rooms'), searchParams]);
+  const [room, locale, t, query] = await Promise.all([readRoom(id.data), getLocale(), getTranslations('rooms'), searchParams]);
   if (room === 'missing') notFound();
   const href = `/rooms/${id.data}` as const;
+  const cursor = roomCursor(query.cursor);
   const pending = room?.canManageAdmissions ? await roomPage<JoinRequest>(`${href}/join-requests`, roomCursor(cursor)) : null;
 
   return (
@@ -33,12 +36,11 @@ export default async function RoomPage({ params, searchParams }: PageProps<'/[lo
           ) : room.memberCount >= room.capacity ? <p role="status">{t('full')}</p>
             : <RoomForm action={roomAction.bind(null, locale, 'join', room.id, null)} label={t('join')} focusTarget="room-heading" />}
         </header>
-        {room.role && <section className={panel}>
-          <h2 className="text-subheading font-semibold">{t('channels')}</h2>
-          {room.channels.length ? <ul className="flex flex-wrap gap-2">
-            {room.channels.map((channel) => <li key={channel.id} className="wrap-anywhere min-w-0 rounded-full border px-3 py-1 font-mono">#{channel.name}</li>)}
-          </ul> : <p>{t('noChannels')}</p>}
-        </section>}
+        {room.role && (
+          <Suspense fallback={<p role="status" className={panel}>{t('loading')}</p>}>
+            <MemberWorkspace room={room} href={href} query={query} />
+          </Suspense>
+        )}
         {room.canManageAdmissions && <section id="admissions" className={panel}>
           <h2 className="text-subheading font-semibold">{t('manage')}</h2>
           <label className="grid gap-1">{t('roomId')}<input className={inputClass} readOnly value={room.id} /></label>
@@ -66,4 +68,23 @@ export default async function RoomPage({ params, searchParams }: PageProps<'/[lo
       </>}
     </div>
   );
+}
+
+async function MemberWorkspace({ room, href, query }: {
+  room: RoomDetail;
+  href: `/rooms/${string}`;
+  query: Awaited<PageProps<'/[locale]/rooms/[id]'>['searchParams']>;
+}) {
+  const channel = roomCursor(query.channel);
+  const channelPage = roomCursor(query.channelPage);
+  const memberPage = roomCursor(query.memberPage);
+  const [channels, members] = await Promise.all([
+    roomPage<RoomChannelSummary>(`${href}/channels`, channelPage),
+    roomPage<RoomMemberSummary>(`${href}/members`, memberPage),
+  ]);
+  const selected = room.channels.find(({ id }) => id === channel)?.id
+    ?? room.channels.find(({ name }) => name === 'general')?.id
+    ?? channels?.items[0]?.id;
+  return <RoomWorkspace href={href} selected={selected} channels={channels} members={members}
+    query={{ channel: selected, channelPage, memberPage, cursor: roomCursor(query.cursor) }} />;
 }

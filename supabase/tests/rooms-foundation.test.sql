@@ -6,14 +6,14 @@ SELECT plan(21);
 
 SELECT is(
     (SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND rowsecurity
-     AND tablename IN ('rooms', 'room_members', 'room_invite_codes', 'room_invites', 'room_join_requests', 'room_channels')),
-    6::bigint, 'RLS is enabled on all room foundation tables'
+     AND tablename IN ('rooms', 'room_members', 'room_invite_codes', 'room_invites', 'room_join_requests', 'room_channels', 'room_audit_logs')),
+    7::bigint, 'RLS is enabled on all room tables, including the audit log'
 );
 
 SELECT is_empty($$
     SELECT role_name, table_name
     FROM (VALUES ('anon'), ('authenticated'), ('service_role')) AS roles(role_name)
-    CROSS JOIN (VALUES ('rooms'), ('room_members'), ('room_invite_codes'), ('room_invites'), ('room_join_requests'), ('room_channels')) AS tables(table_name)
+    CROSS JOIN (VALUES ('rooms'), ('room_members'), ('room_invite_codes'), ('room_invites'), ('room_join_requests'), ('room_channels'), ('room_audit_logs')) AS tables(table_name)
     WHERE has_table_privilege(role_name, 'public.' || table_name, 'SELECT, INSERT, UPDATE, DELETE')
        OR has_any_column_privilege(role_name, 'public.' || table_name, 'SELECT, INSERT, UPDATE')
 $$, 'Supabase Data API roles have no direct grants on room tables');

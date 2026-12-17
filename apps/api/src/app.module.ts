@@ -19,11 +19,16 @@ import { RoomsController } from './modules/rooms/rooms-controller';
 import { RoomsService } from './modules/rooms/rooms-service';
 import { RoomAdmissionsController } from './modules/rooms/room-admissions-controller';
 import { RoomAdmissionsService } from './modules/rooms/room-admissions-service';
+import { RoomRoleGuard } from './modules/rooms/room-role-guard';
+import { RoomManagementController } from './modules/rooms/room-management-controller';
+import { RoomManagementService } from './modules/rooms/room-management-service';
+import { SearchController } from './modules/search/search-controller';
+import { SearchService } from './modules/search/search-service';
 
 @Module({
   controllers: [
     ConsentController, OnboardingController, ProfileController, DiscoveryController, SafetyController,
-    RoomsController, RoomAdmissionsController,
+    RoomsController, RoomAdmissionsController, RoomManagementController, SearchController,
   ],
   imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   providers: [
@@ -39,6 +44,9 @@ import { RoomAdmissionsService } from './modules/rooms/room-admissions-service';
     SafetyService,
     RoomsService,
     RoomAdmissionsService,
+    RoomRoleGuard,
+    RoomManagementService,
+    SearchService,
     {
       provide: APP_PIPE,
       useValue: new StandardSchemaValidationPipe({

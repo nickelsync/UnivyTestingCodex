@@ -48,7 +48,7 @@ async function raceRoomAdmissions(db, roomId, first, second) {
   return responses;
 }
 
-test('validates join credentials, room IDs, and approval decisions', async () => {
+test('validates join, approval, and room-role checks through the API', async () => {
   const roomId = randomUUID();
   const userId = randomUUID();
   const inviteId = randomUUID();
@@ -56,8 +56,23 @@ test('validates join credentials, room IDs, and approval decisions', async () =>
   const app = await NestFactory.create(AppModule, { logger: false });
   try {
     app.get(SupabaseIdentity).verify = async () => ({ id: userId });
-    app.get(AccountStatus).find = async () => ({ profile: null, termsAcceptance: [{}] });
-    app.get(RoomAdmissionsService).join = async (roomId, userId, input) => ({ roomId, userId, input });
+    const accounts = app.get(AccountStatus);
+    accounts.find = async () => ({ profile: null, termsAcceptance: [{}] });
+    const admissions = app.get(RoomAdmissionsService);
+    admissions.join = async (roomId, userId, input) => ({ roomId, userId, input });
+    const emptyPage = { items: [], nextCursor: null };
+    let codeReads = 0;
+    admissions.codes = async () => {
+      codeReads += 1;
+      return emptyPage;
+    };
+    let role = 'owner';
+    let membershipReads = 0;
+    const findMembership = async ({ where: { roomId_userId: key } }) => {
+      membershipReads += 1;
+      return key.roomId === roomId && key.userId === userId ? { role } : null;
+    };
+    Object.defineProperty(app.get(Database), 'client', { value: { roomMember: { findUnique: findMembership } } });
     await app.init();
     const api = request(app.getHttpServer());
     const auth = (method, path) => api[method](path).auth('fixture.user.token', { type: 'bearer' });
@@ -72,6 +87,27 @@ test('validates join credentials, room IDs, and approval decisions', async () =>
     await join().send({ code }).expect(200, { roomId, userId, input: { code } });
     await auth('patch', `/rooms/${roomId}/join-requests/${inviteId}`).send({ decision: 'pending' }).expect(400);
     await auth('get', `/rooms/${roomId}/codes?limit=101`).expect(400);
+    assert.equal(codeReads, 0);
+
+    const codes = `/rooms/${roomId}/codes`;
+    membershipReads = 0;
+    await api.get(codes).expect(401);
+    await auth('get', '/rooms/invalid/codes').expect(400);
+    assert.equal(membershipReads, 0);
+    await auth('get', `/rooms/${randomUUID()}/codes`).expect(404);
+    for (role of ['mentor', 'member']) {
+      await auth('get', codes).expect(403).expect(({ body }) => assert.equal(body.code, 'ROOM_PERMISSION_DENIED'));
+    }
+    assert.equal(codeReads, 0);
+
+    for (role of ['owner', 'admin', 'moderator']) await auth('get', codes).expect(200, emptyPage);
+    assert.equal(codeReads, 3);
+    membershipReads = 0;
+    accounts.find = async () => ({ profile: { suspendedAt: new Date() }, termsAcceptance: [{}] });
+    await auth('get', codes).expect(403).expect(({ body }) => assert.equal(body.code, 'ACCOUNT_SUSPENDED'));
+    accounts.find = async () => ({ profile: null, termsAcceptance: [] });
+    await auth('get', codes).expect(403).expect(({ body }) => assert.equal(body.code, 'CONSENT_REQUIRED'));
+    assert.equal(membershipReads, 0);
   } finally {
     await app.close();
   }
@@ -97,6 +133,9 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
       const auth = (user, method, path) => api[method](path).auth(user.token, { type: 'bearer' });
       const join = (roomId, user, input = {}) => auth(user, 'post', `/rooms/${roomId}/join`).send(input);
       const leave = (roomId, user) => auth(user, 'delete', `/rooms/${roomId}/members/me`);
+      const category = `Study ${randomUUID()}`;
+      const search = (query) => auth(first, 'get', '/search/rooms').query(query);
+      const lookup = (code) => auth(first, 'post', '/search/rooms/code').send({ code });
 
       async function account() {
         const email = `admission-${randomUUID()}@example.com`;
@@ -116,7 +155,7 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
 
       async function room(owner, visibility, capacity, staff = []) {
         const { id } = await db.room.create({ data: {
-          name: 'Admissions test room', category: 'Study', level: 'beginner', visibility, capacity,
+          name: 'Admissions test room', category, tags: ['SQL'], level: 'beginner', visibility, capacity,
           members: { create: [{ userId: owner.id, role: 'owner' }, ...staff] },
         }, select: { id: true } });
         roomIds.push(id);
@@ -148,6 +187,19 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
         { userId: moderator.id, role: 'moderator' }, { userId: mentor.id, role: 'mentor' },
       ]);
       const otherRoom = await room(owner, 'private', 1);
+      const anotherPublic = await room(owner, 'public', 2);
+      const [firstPublic, secondPublic] = [openRoom, anotherPublic].sort();
+      const filters = { q: 'ADMISSIONS', category, tag: 'SQL', level: 'beginner', limit: 1 };
+      const { body: searchPage } = await search(filters).expect(200).expect('Cache-Control', 'no-store');
+      assert.deepEqual(searchPage.items.map(({ id }) => id), [firstPublic]);
+      assert.equal(searchPage.nextCursor, firstPublic);
+      const { body: nextSearch } = await search({ ...filters, cursor: searchPage.nextCursor }).expect(200);
+      assert.deepEqual(nextSearch.items.map(({ id }) => id), [secondPublic]);
+      assert.equal(nextSearch.nextCursor, null);
+      await search({ ...filters, level: 'advanced' }).expect(200, { items: [], nextCursor: null });
+      await search({ ...filters, tag: 'Other' }).expect(200, { items: [], nextCursor: null });
+      const { body: ownerSearch } = await auth(owner, 'get', '/search/rooms').query({ category }).expect(200);
+      assert.deepEqual(ownerSearch.items.map(({ id }) => id), [firstPublic, secondPublic]);
       const codesPath = `/rooms/${privateRoom}/codes`;
       const invitesPath = `/rooms/${privateRoom}/invitations`;
       const requestsPath = `/rooms/${privateRoom}/join-requests`;
@@ -169,6 +221,13 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
       const expectedHash = createHash('sha256').update(issued.code).digest('hex');
       assert.equal((await db.roomInviteCode.findUniqueOrThrow({ where: { id: issued.id } })).codeHash, expectedHash);
       const { code, ...metadata } = issued;
+      const { body: preview } = await lookup(code).expect(200).expect('Cache-Control', 'no-store');
+      assert.equal(preview.id, privateRoom);
+      assert.equal(preview.visibility, 'private');
+      assert.equal(preview.role, null);
+      assert.deepEqual(Object.keys(preview).sort(), ['capacity', 'category', 'id', 'level', 'memberCount', 'name', 'role', 'tags', 'visibility']);
+      await auth(first, 'get', `/rooms/${privateRoom}/detail`).expect(404, denied.body);
+      await lookup(`${code[0] === 'A' ? 'B' : 'A'}${code.slice(1)}`).expect(404, denied.body);
       await auth(owner, 'get', codesPath).expect(200, { items: [metadata], nextCursor: null });
       await join(otherRoom, first, { code }).expect(404, denied.body);
       await join(privateRoom, first, { code }).expect(200);
@@ -179,6 +238,7 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
       await leave(privateRoom, first).expect(204);
       await auth(first, 'get', `/rooms/${privateRoom}/detail`).expect(404, denied.body);
       await auth(moderator, 'delete', `${codesPath}/${issued.id}`).expect(204);
+      await lookup(code).expect(404, denied.body);
       await join(privateRoom, first, { code }).expect(404, denied.body);
       const expired = randomBytes(16).toString('base64url');
       await db.roomInviteCode.create({ data: {
@@ -186,6 +246,7 @@ if (env.UNIVY_LOCAL_AUTH_TEST === '1') {
         createdAt: new Date(0), expiresAt: new Date(1000),
       } });
       await join(privateRoom, first, { code: expired }).expect(404, denied.body);
+      await lookup(expired).expect(404, denied.body);
 
       const invite = (actor, target) => auth(actor, 'post', invitesPath).send({ userId: target.id });
       await invite(mentor, first).expect(403);
